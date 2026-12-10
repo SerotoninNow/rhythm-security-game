@@ -68,7 +68,7 @@ const DOWNLOAD_HELP := """Download pages load on the beat. Click the real downlo
 The real one is the file you came for, and it never ends in .exe.
 
 Fake downloads to dodge:
--  a flashy button with a small Ad tag   (DOWNLOAD NOW)
+-  a button with a small Ad tag   (DOWNLOAD NOW)
 -  the right file, but secretly a program   (bio101_syllabus.pdf.exe)
 -  the right name, but a program   (bio101_syllabus.exe)
 Wrong costs health; 2 right in a row heals 1."""

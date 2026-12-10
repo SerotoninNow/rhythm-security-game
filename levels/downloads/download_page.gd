@@ -2,7 +2,7 @@ class_name DownloadPage
 extends VBoxContainer
 ## Download dodge: a download page with one real download and fake ones, in shuffled spots.
 ## the real one has no Ad tag and is the file you came for. the fakes use one trick each:
-##   "ad"         a flashy button with a small Ad tag (and a program to install)
+##   "ad"         a button with a small Ad tag (and a program to install)
 ##   "double_ext" looks exactly like the real button, but the file is really a program (syllabus.pdf.exe)
 ##   "exe"        looks exactly like the real button, but it's the same name as a program (syllabus.exe)
 ## no real file is ever a program, so anything ending in .exe is fake.
@@ -10,7 +10,7 @@ extends VBoxContainer
 signal chose(real: bool, trick: String) ## the player clicked an option. trick is "" for the real one.
 
 const HEADING_SIZE := 24
-const AD_GREEN := Color(0.1, 0.65, 0.15)
+const BUTTON_GREEN := Color(0.1, 0.65, 0.15)
 const AD_TAG := Color(1, 0.85, 0.2)
 const GREY_TEXT := Color(0.35, 0.35, 0.35)
 const OPTION_WIDTH := 190 ## every option is this wide, so the buttons line up the same on every page.
@@ -160,18 +160,18 @@ func _make_option(choice: Dictionary) -> Control:
 	button.focus_mode = Control.FOCUS_NONE
 	button.custom_minimum_size = Vector2(150, 36)
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	if choice.trick == "ad": # flashy
-		var style := StyleBoxFlat.new()
-		style.bg_color = AD_GREEN
-		style.set_border_width_all(2)
-		style.border_color = Color(0.05, 0.35, 0.05)
-		button.add_theme_stylebox_override("normal", style)
-		var hover := style.duplicate()
-		hover.bg_color = AD_GREEN.lightened(0.15)
-		button.add_theme_stylebox_override("hover", hover)
-		button.add_theme_stylebox_override("pressed", hover)
-		for color in ["font_color", "font_hover_color", "font_pressed_color"]:
-			button.add_theme_color_override(color, Color.WHITE)
+	# every download button is green; only the Ad tag and the file name give a fake away
+	var style := StyleBoxFlat.new()
+	style.bg_color = BUTTON_GREEN
+	style.set_border_width_all(2)
+	style.border_color = Color(0.05, 0.35, 0.05)
+	button.add_theme_stylebox_override("normal", style)
+	var hover := style.duplicate()
+	hover.bg_color = BUTTON_GREEN.lightened(0.15)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", hover)
+	for color in ["font_color", "font_hover_color", "font_pressed_color"]:
+		button.add_theme_color_override(color, Color.WHITE)
 	box.add_child(button)
 	var file := Label.new() # wraps instead of widening the option, so long names never push the buttons around
 	file.text = choice.file
