@@ -9,6 +9,7 @@
 [ext_resource type="AudioStream" path="res://audio/sfx/new_mail.wav" id="new_mail"]
 [ext_resource type="AudioStream" path="res://audio/sfx/count_tick.wav" id="count_tick"]
 [ext_resource type="Script" path="res://ui/components/beat_meter.gd" id="beat_meter"]
+[ext_resource type="Script" path="res://levels/popups/popup_layer.gd" id="popup_layer"]
 [ext_resource type="Texture2D" path="res://ui/textures/toggle_off.png" id="toggle_off"]
 [ext_resource type="Texture2D" path="res://ui/textures/toggle_on.png" id="toggle_on"]
 [ext_resource type="Texture2D" path="res://ui/textures/icon_trash.png" id="icon_trash"]
@@ -242,7 +243,7 @@ vertical_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.35, 0.35, 0.35, 1)
-text = "Slow: 2 beats to read each link."
+text = "Slow: in the drops, one per bar with time to read it."
 horizontal_alignment = 1
 
 [node name="StartButton" type="Button" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox"]
@@ -349,6 +350,17 @@ layout_mode = 2
 text = "3:10 left"
 horizontal_alignment = 2
 
+[node name="PopupLayer" type="Control" parent="Stage/Desktop"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("popup_layer")
+
 [node name="Blocker" type="Control" parent="Stage/Desktop"]
 unique_name_in_owner = true
 visible = false
@@ -421,6 +433,12 @@ volume_db = -6.0
 unique_name_in_owner = true
 stream = ExtResource("count_tick")
 volume_db = -4.0
+
+[node name="PopupSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("new_mail")
+volume_db = -6.0
+pitch_scale = 0.75
 
 [node name="CueSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true

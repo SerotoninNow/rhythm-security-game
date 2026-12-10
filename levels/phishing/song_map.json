@@ -1,22 +1,22 @@
 {
-	"_help": "The level's timeline, matched to the song's sections. Bars count from 1 (one bar = 4 beats). Each section runs until the next one starts. beats_per_email: 4 = one email every bar, 8 = every 2 bars, 0 = no new email (a breather). status is shown in the mail window's status bar when the section starts (leave it out for none). Later, a section can get a different activity.",
+	"_help": "The level's timeline, matched to the song's sections. Bars count from 1 (one bar = 4 beats). Each section runs until the next one starts. beats_per_email: 4 = one email every bar, 8 = every 2 bars, 0 = no new email (a breather). status is shown in the mail window's status bar when the section starts (leave it out for none). activity: \"email\" (mail arrives) or \"popup\" (pop-up ads, see levels/popups/popups.json); beats_per_email sets how often either lands.",
 	"bpm": 136.0,
 	"first_beat_offset": 0.395,
 	"length_bars": 108,
-	"_parts_help": "The song split into levels, by bar (end_bar included). Levels 1-3 each play one part; level 4 plays the whole song. Same bars in Slow and Fast.",
+	"_parts_help": "The song split into levels, by bar (end_bar included). Levels 1-3 each play one part; level 4 (\"Finale\") plays the whole song. name is shown after the level number, like the Levels menu (leave it empty for none). Same bars in Slow and Fast.",
 	"parts": [
-		{ "name": "Part 1: Warm-up", "start_bar": 1, "end_bar": 24 },
-		{ "name": "Part 2: The first wave", "start_bar": 25, "end_bar": 64 },
-		{ "name": "Part 3: Overload", "start_bar": 65, "end_bar": 108 }
+		{ "name": "Inbox", "start_bar": 1, "end_bar": 24 },
+		{ "name": "Pop-up frenzy", "start_bar": 25, "end_bar": 64 },
+		{ "name": "Download dodge", "start_bar": 65, "end_bar": 108 }
 	],
 	"sections": [
 		{ "name": "Intro", "start_bar": 1, "activity": "email", "beats_per_email": 8, "status": "Here we go!" },
 		{ "name": "Verse", "start_bar": 9, "activity": "email", "beats_per_email": 8 },
-		{ "name": "Drop 1", "start_bar": 25, "activity": "email", "beats_per_email": 4, "status": "Here comes the spam!" },
-		{ "name": "Break", "start_bar": 39, "activity": "email", "beats_per_email": 0, "status": "Quick, catch up!" },
-		{ "name": "Drop 1b", "start_bar": 41, "activity": "email", "beats_per_email": 4 },
-		{ "name": "Stop", "start_bar": 48, "activity": "email", "beats_per_email": 0 },
-		{ "name": "Groove", "start_bar": 49, "activity": "email", "beats_per_email": 8 },
+		{ "name": "Drop 1", "start_bar": 25, "activity": "popup", "beats_per_email": 4, "status": "Pop-up attack!" },
+		{ "name": "Break", "start_bar": 39, "activity": "popup", "beats_per_email": 0, "status": "Quick, close them!" },
+		{ "name": "Drop 1b", "start_bar": 41, "activity": "popup", "beats_per_email": 4 },
+		{ "name": "Stop", "start_bar": 48, "activity": "popup", "beats_per_email": 0 },
+		{ "name": "Groove", "start_bar": 49, "activity": "popup", "beats_per_email": 8, "status": "More pop-ups..." },
 		{ "name": "Breakdown", "start_bar": 65, "activity": "email", "beats_per_email": 16, "status": "It's quiet... too quiet." },
 		{ "name": "Drop 2", "start_bar": 73, "activity": "email", "beats_per_email": 4, "status": "Inbox overload!" },
 		{ "name": "Break", "start_bar": 87, "activity": "email", "beats_per_email": 0, "status": "Quick, catch up!" },

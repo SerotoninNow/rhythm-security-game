@@ -137,22 +137,22 @@ theme_override_constants/separation = 6
 [node name="Level1Button" type="Button" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu/LevelList"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-text = "Level 1: Warm-up"
+text = "Level 1: Inbox"
 
 [node name="Level2Button" type="Button" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu/LevelList"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-text = "Level 2: The first wave"
+text = "Level 2: Pop-up frenzy"
 
 [node name="Level3Button" type="Button" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu/LevelList"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-text = "Level 3: Overload"
+text = "Level 3: Download dodge"
 
 [node name="Level4Button" type="Button" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu/LevelList"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-text = "Level 4: The whole song"
+text = "Level 4: Finale"
 
 [node name="Footer" type="HBoxContainer" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu"]
 layout_mode = 2

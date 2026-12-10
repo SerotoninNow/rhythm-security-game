@@ -1,0 +1,19 @@
+{
+	"_help": "The pop-up ads for Pop-up frenzy. image: a 62x62 picture in levels/popups/ads/. title: the window's title bar. caption: the big text under the picture. button: the ad's own button (clicking it, or anything else inside the pop-up, is a trap).",
+	"trick_buttons": ["Close", "No thanks", "X Close", "Cancel", "Skip ad"],
+	"ads": [
+		{ "image": "delish_burger.png", "title": "Free Food!", "caption": "FREE burgers for LIFE!", "button": "Claim now" },
+		{ "image": "dug_energy.png", "title": "Special Offer", "caption": "Try DUG PLUS free!", "button": "Get it" },
+		{ "image": "elite_card.png", "title": "Congratulations!", "caption": "You are pre-approved!", "button": "Apply now" },
+		{ "image": "get_tested.png", "title": "Security Warning", "caption": "Your PC is INFECTED!", "button": "Scan now" },
+		{ "image": "health_pills.png", "title": "Limited Time", "caption": "Miracle pills 90% off", "button": "Buy now" },
+		{ "image": "hypno.png", "title": "Look closer...", "caption": "Keep clicking...", "button": "Continue" },
+		{ "image": "pizza_time.png", "title": "WINNER!", "caption": "You won a FREE pizza!", "button": "Claim prize" },
+		{ "image": "pok_wok.png", "title": "Hot Deals", "caption": "Noodles in your area!", "button": "Order now" },
+		{ "image": "smile.png", "title": "Lucky Visitor", "caption": "You're our 1,000,000th visitor!", "button": "Claim" },
+		{ "image": "sport.png", "title": "Get Fit Fast", "caption": "Get fit in 2 days!", "button": "Learn more" },
+		{ "image": "stronger_and_better.png", "title": "Upgrade", "caption": "Upgrade your body today", "button": "Download" },
+		{ "image": "the_future.png", "title": "System Update", "caption": "Your PC is out of date!", "button": "Update now" },
+		{ "image": "wins_gym.png", "title": "Members Only", "caption": "Win at winning!", "button": "Join free" }
+	]
+}

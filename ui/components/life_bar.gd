@@ -1,7 +1,7 @@
 class_name LifeBar
 extends PanelContainer
 ## the player's health, drawn like a Windows 98 progress bar: one navy block per point of life.
-## a lost block flashes red, then empties.
+## a lost block flashes red, then empties. a healed block flashes green, then fills.
 
 signal emptied
 
@@ -9,6 +9,7 @@ signal emptied
 
 const FULL := Color(0, 0, 0.502)
 const HURT := Color(1, 0, 0)
+const HEAL := Color(0, 0.85, 0)
 const EMPTY := Color(1, 1, 1, 0)
 
 var life := 10
@@ -41,3 +42,17 @@ func damage(amount := 1) -> void:
 		tween.tween_property(block, "color", EMPTY, 0.25)
 	if life == 0:
 		emptied.emit()
+
+## gives back amount points of life, up to max_life. returns how many were actually given.
+func heal(amount := 1) -> int:
+	if life <= 0:
+		return 0
+	var before := life
+	life = mini(life + amount, max_life)
+	for i in range(before, life):
+		var block := _blocks[i]
+		block.color = HEAL
+		var tween := create_tween()
+		tween.tween_interval(0.25)
+		tween.tween_property(block, "color", FULL, 0.25)
+	return life - before

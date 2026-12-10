@@ -26,7 +26,8 @@ var done := false: ## the player already chose.
 var _position := 0.0 ## the song position, in beats.
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(300, 22)
+	if custom_minimum_size == Vector2.ZERO:
+		custom_minimum_size = Vector2(300, 22)
 
 func set_window(start: int, click: int, end: int) -> void:
 	start_beat = start

@@ -12,3 +12,7 @@
 ## Code
 
 - **Godot Engine** by [Juan Linietsky, Ariel Manzur and contributors](https://godotengine.org), under the MIT License.
+
+## Art
+
+- **Pop-up ad pictures** (`levels/popups/ads/`): made for the developer's earlier game, *BadGameTA*, and reused here.
