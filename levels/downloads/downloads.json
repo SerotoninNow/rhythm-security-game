@@ -1,20 +1,89 @@
 {
-	"_help": "The download pages for Download dodge. Each page offers one real download (the file below, from the site in the address bar) and fakes made from the tricks in download_page.gd. All sites and files are made up.",
-	"ad_buttons": ["DOWNLOAD NOW", "Start Download", "Fast Download", "Free Download"],
-	"ad_files": ["Setup_Download.exe", "download_manager.exe", "FastInstaller.exe", "get_file_now.exe"],
-	"ad_sites": ["fastdl-cdn.biz", "quickgetfiles.net", "free-dl-mirror.com", "speedydownloads.info"],
+	"_help": "The download pages for Download dodge. Each page offers one real download (the file below) and fakes made from the tricks in download_page.gd: an Ad, or the same file secretly a program (.exe). No real file may be an .exe. site only fills the address bar. All sites and files are made up.",
+	"ad_buttons": [
+		"DOWNLOAD NOW",
+		"Start Download",
+		"Fast Download",
+		"Free Download"
+	],
+	"ad_files": [
+		"Setup_Download.exe",
+		"download_manager.exe",
+		"FastInstaller.exe",
+		"get_file_now.exe"
+	],
 	"pages": [
-		{ "site": "pixelpaint.com", "name": "PixelPaint", "about": "Free photo editor", "file": "pixelpaint_setup.exe" },
-		{ "site": "tunebox.net", "name": "TuneBox", "about": "Music player", "file": "tunebox_installer.exe" },
-		{ "site": "pixelplay.net", "name": "PixelPlay update", "about": "Game patch 1.2", "file": "pixelplay_patch.exe" },
-		{ "site": "northfield.edu", "name": "Biology 101 syllabus", "about": "Course handout", "file": "bio101_syllabus.pdf" },
-		{ "site": "northfield.edu", "name": "Housing form", "about": "Campus housing", "file": "housing_form.pdf" },
-		{ "site": "megabank.com", "name": "March statement", "about": "Your bank statement", "file": "statement_march.pdf" },
-		{ "site": "shopsmart.com", "name": "Order receipt", "about": "Order #10482", "file": "receipt_10482.pdf" },
-		{ "site": "cloudlocker.net", "name": "Beach trip photos", "about": "Shared album", "file": "beach_trip.zip" },
-		{ "site": "soundshelf.com", "name": "Demo track", "about": "New song preview", "file": "demo_track.mp3" },
-		{ "site": "typecrate.com", "name": "Retro Sans font", "about": "Free font", "file": "retro_sans.zip" },
-		{ "site": "careerlink.com", "name": "Resume template", "about": "Job seeker tools", "file": "resume_template.doc" },
-		{ "site": "brightpower.com", "name": "Energy bill", "about": "Your monthly bill", "file": "bill_june.pdf" }
+		{
+			"site": "pixelpaint.com",
+			"name": "PixelPaint brush pack",
+			"about": "Free brushes",
+			"file": "pixelpaint_brushes.zip"
+		},
+		{
+			"site": "tunebox.net",
+			"name": "Summer playlist",
+			"about": "Shared playlist",
+			"file": "summer_playlist.mp3"
+		},
+		{
+			"site": "pixelplay.net",
+			"name": "PixelPlay map pack",
+			"about": "New levels",
+			"file": "pixelplay_maps.zip"
+		},
+		{
+			"site": "northfield.edu",
+			"name": "Biology 101 syllabus",
+			"about": "Course handout",
+			"file": "bio101_syllabus.pdf"
+		},
+		{
+			"site": "northfield.edu",
+			"name": "Housing form",
+			"about": "Campus housing",
+			"file": "housing_form.pdf"
+		},
+		{
+			"site": "megabank.com",
+			"name": "March statement",
+			"about": "Your bank statement",
+			"file": "statement_march.pdf"
+		},
+		{
+			"site": "shopsmart.com",
+			"name": "Order receipt",
+			"about": "Order #10482",
+			"file": "receipt_10482.pdf"
+		},
+		{
+			"site": "cloudlocker.net",
+			"name": "Beach trip photos",
+			"about": "Shared album",
+			"file": "beach_trip.zip"
+		},
+		{
+			"site": "soundshelf.com",
+			"name": "Demo track",
+			"about": "New song preview",
+			"file": "demo_track.mp3"
+		},
+		{
+			"site": "typecrate.com",
+			"name": "Retro Sans font",
+			"about": "Free font",
+			"file": "retro_sans.zip"
+		},
+		{
+			"site": "careerlink.com",
+			"name": "Resume template",
+			"about": "Job seeker tools",
+			"file": "resume_template.doc"
+		},
+		{
+			"site": "brightpower.com",
+			"name": "Energy bill",
+			"about": "Your monthly bill",
+			"file": "bill_june.pdf"
+		}
 	]
 }

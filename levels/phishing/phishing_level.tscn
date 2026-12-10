@@ -77,6 +77,7 @@ custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 
 [node name="LifeGap" type="Control" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/Toolbar"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(8, 0)
 layout_mode = 2
 mouse_filter = 2
@@ -217,6 +218,50 @@ mouse_default_cursor_shape = 2
 text = "Fast"
 vertical_alignment = 1
 
+[node name="RowGap" type="Control" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/SpeedBox/SpeedRow"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ImmortalLabel" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/SpeedBox/SpeedRow"]
+layout_mode = 2
+text = "Immortality:"
+vertical_alignment = 1
+
+[node name="ImmortalOffLabel" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/SpeedBox/SpeedRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 2
+text = "Off"
+vertical_alignment = 1
+
+[node name="ImmortalToggle" type="CheckButton" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/SpeedBox/SpeedRow"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Immortality: no health bar, no game over"
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_icons/checked = ExtResource("toggle_on")
+theme_override_icons/unchecked = ExtResource("toggle_off")
+theme_override_icons/checked_disabled = ExtResource("toggle_on")
+theme_override_icons/unchecked_disabled = ExtResource("toggle_off")
+theme_override_icons/checked_mirrored = ExtResource("toggle_on")
+theme_override_icons/unchecked_mirrored = ExtResource("toggle_off")
+theme_override_styles/normal = SubResource("toggle_empty")
+theme_override_styles/hover = SubResource("toggle_empty")
+theme_override_styles/pressed = SubResource("toggle_empty")
+theme_override_styles/hover_pressed = SubResource("toggle_empty")
+theme_override_styles/focus = SubResource("toggle_empty")
+
+[node name="ImmortalOnLabel" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/SpeedBox/SpeedRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 2
+text = "On"
+vertical_alignment = 1
+
 [node name="SpeedHint" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/SpeedBox"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -278,13 +323,15 @@ theme_override_constants/separation = 8
 
 [node name="DeleteButton" type="Button" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/LinkCenter/NavRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(104, 32)
+custom_minimum_size = Vector2(180, 48)
 layout_mode = 2
 tooltip_text = "Delete this email (Delete key)"
 focus_mode = 0
+theme_override_constants/icon_max_width = 32
+theme_override_font_sizes/font_size = 24
 text = "Delete"
 icon = ExtResource("icon_trash")
-expand_icon = false
+expand_icon = true
 
 
 [node name="DownloadView" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail"]

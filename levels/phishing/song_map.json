@@ -3,11 +3,11 @@
 	"bpm": 136.0,
 	"first_beat_offset": 0.395,
 	"length_bars": 108,
-	"_parts_help": "The song split into levels, by bar (end_bar included). Levels 1-3 each play one part; level 4 (\"Finale\") plays the whole song. name is shown after the level number, like the Levels menu (leave it empty for none). Same bars in Slow and Fast.",
+	"_parts_help": "The song split into levels, by bar (end_bar included). Levels 1-3 each play one part; level 4 (\"F1n4l3\") plays the whole song. name is shown after the level number, like the Levels menu (leave it empty for none). Same bars in Slow and Fast.",
 	"parts": [
-		{ "name": "Inbox", "start_bar": 1, "end_bar": 24 },
-		{ "name": "Pop-up frenzy", "start_bar": 25, "end_bar": 64 },
-		{ "name": "Download dodge", "start_bar": 65, "end_bar": 108 }
+		{ "name": "1nb0x 0v3r10ad", "start_bar": 1, "end_bar": 24 },
+		{ "name": "P0p-up Fr3nzy", "start_bar": 25, "end_bar": 64 },
+		{ "name": "D0wn10ad D0dg3", "start_bar": 65, "end_bar": 108 }
 	],
 	"sections": [
 		{ "name": "Intro", "start_bar": 1, "activity": "email", "beats_per_email": 8, "status": "Here we go!" },

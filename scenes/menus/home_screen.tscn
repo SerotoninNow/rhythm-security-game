@@ -108,10 +108,45 @@ size_flags_horizontal = 4
 focus_neighbor_top = NodePath("../LevelsButton")
 text = "Quit"
 
-[node name="VolumeControl" parent="Desktop/Window/Layout/Content" instance=ExtResource("volume")]
+[node name="Corner" type="VBoxContainer" parent="Desktop/Window/Layout/Content"]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
+theme_override_constants/separation = 6
+
+[node name="VolumeControl" parent="Desktop/Window/Layout/Content/Corner" instance=ExtResource("volume")]
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="SeedPanel" type="PanelContainer" parent="Desktop/Window/Layout/Content/Corner"]
+layout_mode = 2
+size_flags_horizontal = 0
+tooltip_text = "The seed decides every level's emails, pop-ups and downloads. Same seed, same levels."
+
+[node name="Row" type="HBoxContainer" parent="Desktop/Window/Layout/Content/Corner/SeedPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SeedTitle" type="Label" parent="Desktop/Window/Layout/Content/Corner/SeedPanel/Row"]
+layout_mode = 2
+text = "Seed:"
+vertical_alignment = 1
+
+[node name="SeedEdit" type="LineEdit" parent="Desktop/Window/Layout/Content/Corner/SeedPanel/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+tooltip_text = "Enter a seed, then press Enter"
+placeholder_text = "Enter seed"
+max_length = 10
+select_all_on_focus = true
+
+[node name="RandomizeButton" type="Button" parent="Desktop/Window/Layout/Content/Corner/SeedPanel/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Pick a new random seed"
+focus_mode = 0
+text = "Randomize"
 
 [node name="LevelsWindow" parent="Desktop" instance=ExtResource("window")]
 unique_name_in_owner = true
@@ -137,33 +172,26 @@ theme_override_constants/separation = 6
 [node name="Level1Button" type="Button" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu/LevelList"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-text = "Level 1: Inbox"
+text = "Level 1: 1nb0x 0v3r10ad"
 
 [node name="Level2Button" type="Button" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu/LevelList"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-text = "Level 2: Pop-up frenzy"
+text = "Level 2: P0p-up Fr3nzy"
 
 [node name="Level3Button" type="Button" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu/LevelList"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-text = "Level 3: Download dodge"
+text = "Level 3: D0wn10ad D0dg3"
 
 [node name="Level4Button" type="Button" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu/LevelList"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-text = "Level 4: Finale"
+text = "Level 4: F1n4l3"
 
 [node name="Footer" type="HBoxContainer" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu"]
 layout_mode = 2
-
-[node name="SeedLabel" type="Label" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu/Footer"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.35, 0.35, 0.35, 1)
-text = "Seed: 0"
-vertical_alignment = 1
+alignment = 2
 
 [node name="CancelButton" type="Button" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu/Footer"]
 unique_name_in_owner = true

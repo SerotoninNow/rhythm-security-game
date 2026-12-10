@@ -65,15 +65,15 @@ Pop-ups you leave open pile up, and too many at once costs health.
 Close 2 in a row the safe way to get 1 health back."""
 
 const DOWNLOAD_HELP := """Download pages load on the beat. Click the real download before CLICK!
-The real one is the file you came for, from the website in the address bar.
+The real one is the file you came for, and it never ends in .exe.
 
 Fake downloads to dodge:
--  a flashy button with a small Ad tag   (DOWNLOAD NOW from fastdl-cdn.biz)
--  the right file from the wrong website   (from pixelpaint-download.net)
--  a file that's secretly a program   (bio101_syllabus.pdf.exe)
+-  a flashy button with a small Ad tag   (DOWNLOAD NOW)
+-  the right file, but secretly a program   (bio101_syllabus.pdf.exe)
+-  the right name, but a program   (bio101_syllabus.exe)
 Wrong costs health; 2 right in a row heals 1."""
 
-const DOWNLOAD_SHORT := """Downloads: pick the one with no Ad tag, from the address bar's website, and the right file type."""
+const DOWNLOAD_SHORT := """Downloads: pick the one with no Ad tag that doesn't end in .exe."""
 
 const POPUP_SHORT := """Pop-ups: close them with the X in their title bar. Anything inside one is part of the ad."""
 
@@ -97,7 +97,7 @@ var arrived := 0 ## how many of them have arrived so far.
 var current := -1 ## the open email. -1 is none yet; arrived (one past the last) is "waiting for new mail".
 var level_beats := 0 ## the level ends on this beat.
 var start_beat := 0 ## the level's first beat. parts after the first start the music a bar earlier, for the count-in.
-var part_name := "Finale" ## shown after the level number, like the Levels menu.
+var part_name := "F1n4l3" ## shown after the level number, like the Levels menu.
 var popups: Array[Dictionary] = [] ## every pop-up in the level, in the order they land.
 var downloads: Array[Dictionary] = [] ## every download page in the level, in the order they load.
 var stats := {"safe_opened": 0, "phish_deleted": 0, "phish_clicked": 0, "safe_deleted": 0, "missed": 0,
@@ -137,6 +137,11 @@ func _ready() -> void:
 	%SpeedToggle.toggled.connect(_on_speed_toggled)
 	%SlowLabel.gui_input.connect(_on_speed_label_input.bind(false))
 	%FastLabel.gui_input.connect(_on_speed_label_input.bind(true))
+	%ImmortalToggle.button_pressed = GameState.immortal
+	%ImmortalToggle.toggled.connect(_on_immortal_toggled)
+	%ImmortalOffLabel.gui_input.connect(_on_immortal_label_input.bind(false))
+	%ImmortalOnLabel.gui_input.connect(_on_immortal_label_input.bind(true))
+	_show_immortal()
 	_show_speed()
 	link_button.pressed.connect(_on_link_pressed)
 	life_bar.emptied.connect(_on_life_emptied)
@@ -240,6 +245,27 @@ func _on_speed_label_input(event: InputEvent, fast: bool) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		%SpeedToggle.button_pressed = fast
 
+# --- Immortality ---
+
+func _on_immortal_toggled(on: bool) -> void:
+	if _started:
+		return
+	GameState.immortal = on
+	GameState.save_immortal()
+	_show_immortal()
+
+func _on_immortal_label_input(event: InputEvent, on: bool) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		%ImmortalToggle.button_pressed = on
+
+## Immortality hides the health bar; mistakes still flash red and shake, they just cost nothing.
+func _show_immortal() -> void:
+	var on := GameState.immortal
+	%ImmortalOffLabel.add_theme_color_override("font_color", READ_COLOR if on else SPEED_ON_COLOR)
+	%ImmortalOnLabel.add_theme_color_override("font_color", SPEED_ON_COLOR if on else READ_COLOR)
+	life_bar.visible = not on
+	%LifeGap.visible = not on
+
 func _show_speed() -> void:
 	var fast := GameState.fast_mode
 	%SlowLabel.add_theme_color_override("font_color", READ_COLOR if fast else SPEED_ON_COLOR)
@@ -256,7 +282,7 @@ func _read_song_map() -> void:
 	var song_beats := int(map.length_bars) * 4
 	start_beat = 0
 	level_beats = song_beats
-	part_name = "Finale"
+	part_name = "F1n4l3"
 	if part >= 0 and part < map.parts.size():
 		var p: Dictionary = map.parts[part]
 		start_beat = (int(p.start_bar) - 1) * 4
@@ -404,7 +430,6 @@ func _on_download_chosen(real: bool, trick: String) -> void:
 	_combo = 0
 	match trick:
 		"ad": _set_status("That was an ad! Look for the Ad tag.")
-		"other_site": _set_status("Wrong website! It didn't match the address bar.")
 		_: _set_status("That file was a program in disguise (.exe)!")
 	_hurt()
 
@@ -657,15 +682,16 @@ func _judge(click_beat: int, at: Vector2) -> void:
 ## a correct choice: every heal_streak in a row gives back 1 health (the status bar says so).
 func _count_good() -> void:
 	_streak += 1
-	if heal_streak > 0 and _streak % heal_streak == 0 and life_bar.heal(1) > 0:
+	if heal_streak > 0 and not GameState.immortal and _streak % heal_streak == 0 and life_bar.heal(1) > 0:
 		%StatusText.text += "  +1 health!"
 
 func _hurt() -> void:
 	_streak = 0
 	feedback.show_hurt()
-	_update_buttons.call_deferred() # the multiplier may have reset
 	_shake()
-	life_bar.damage()
+	_update_buttons.call_deferred() # the multiplier may have reset
+	if not GameState.immortal: # Immortality keeps the red flash and shake, but costs nothing
+		life_bar.damage()
 
 func _shake() -> void:
 	if not shake_on_hurt:
@@ -709,7 +735,7 @@ func _finish(won: bool) -> void:
 			%ResultTitle.text = "You survived the inbox!"
 	else:
 		%ResultTitle.text = "Computer compromised!"
-	var lines: Array[String] = ["Score: %d pts" % score]
+	var lines: Array[String] = ["Score: %d pts%s" % [score, "  (Immortality on)" if GameState.immortal else ""]]
 	if not emails.is_empty():
 		lines.append("Safe links opened: %d\nPhishing emails deleted: %d\nDangerous links clicked: %d\nSafe emails deleted: %d\nMissed emails: %d" % [
 			stats.safe_opened, stats.phish_deleted, stats.phish_clicked, stats.safe_deleted, stats.missed])
@@ -725,7 +751,7 @@ func _finish(won: bool) -> void:
 		if not popups.is_empty():
 			lines.append("Close pop-ups with the X in their title bar.")
 		if not downloads.is_empty():
-			lines.append("Check for an Ad tag, the website and the file type.")
+			lines.append("Skip anything with an Ad tag or ending in .exe.")
 	%ResultMessage.text = "\n\n".join(lines)
 	%NextButton.visible = won and _next_level_path() != ""
 	%Blocker.show()

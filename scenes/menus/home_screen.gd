@@ -2,7 +2,7 @@ extends Control
 ## the title screen: a Windows 98 desktop with one full-size window holding the logo and the Start / Levels / Quit buttons.
 ## the window's title bar is the game's own frame (the game runs borderless): it minimizes, maximizes,
 ## drags and closes the real game window. its taskbar button minimizes the game too.
-## Levels opens a dialog to pick a level. the volume control sits in the window's top-left corner.
+## Levels opens a dialog to pick a level. the volume control and the seed (type one, or Randomize) sit in the window's top-left corner.
 
 @export var levels: Array[PackedScene] = [] ## the levels in order. Start plays the first one.
 
@@ -22,6 +22,11 @@ func _ready() -> void:
 	task_button.toggled.connect(_on_task_button_toggled)
 	%ClockTimer.timeout.connect(_update_clock)
 	_update_clock()
+	%SeedEdit.text_submitted.connect(_on_seed_submitted)
+	%SeedEdit.focus_exited.connect(func() -> void: _on_seed_submitted(%SeedEdit.text))
+	%SeedEdit.text_changed.connect(_on_seed_typed)
+	%RandomizeButton.pressed.connect(_on_randomize_pressed)
+	_show_seed()
 	window.set_maximized.call_deferred(true) # the menu window fills the game window
 	%StartButton.grab_focus.call_deferred()
 
@@ -51,7 +56,7 @@ func _set_up_level_buttons() -> void:
 			button.text += " (coming soon)"
 
 func _open_levels() -> void:
-	%SeedLabel.text = "Seed: %d" % GameState.player_seed
+	_show_seed()
 	levels_window.show()
 	levels_window.center()
 	levels_window.move_to_front()
@@ -61,6 +66,32 @@ func _open_levels() -> void:
 			first_open = button
 			break
 	first_open.grab_focus()
+
+# --- seed ---
+
+func _show_seed() -> void:
+	%SeedEdit.text = str(GameState.player_seed)
+
+## digits only.
+func _on_seed_typed(text: String) -> void:
+	var digits := ""
+	for c in text:
+		if c >= "0" and c <= "9":
+			digits += c
+	if digits != text:
+		var caret: int = %SeedEdit.caret_column
+		%SeedEdit.text = digits
+		%SeedEdit.caret_column = mini(caret, digits.length())
+
+func _on_seed_submitted(text: String) -> void:
+	if text.is_valid_int():
+		GameState.set_seed(text.to_int())
+	_show_seed() # an empty box goes back to the current seed
+	%SeedEdit.release_focus()
+
+func _on_randomize_pressed() -> void:
+	GameState.new_seed()
+	_show_seed()
 
 func _close_levels() -> void:
 	levels_window.hide()
