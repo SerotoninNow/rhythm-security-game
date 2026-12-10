@@ -49,10 +49,6 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 4.0
-offset_top = 32.0
-offset_right = -4.0
-offset_bottom = -4.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -61,8 +57,8 @@ mouse_filter = 2
 unique_name_in_owner = true
 layout_mode = 0
 title = "Inbox - Mail"
-dialog = true
 content_margin = 4
+controls_game_window = true
 
 [node name="Mail" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content"]
 layout_mode = 2
@@ -72,6 +68,16 @@ theme_override_constants/separation = 4
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 theme_override_constants/separation = 4
+
+[node name="LifeBar" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/Toolbar" instance=ExtResource("life_bar")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 24)
+layout_mode = 2
+
+[node name="LifeGap" type="Control" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/Toolbar"]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+mouse_filter = 2
 
 [node name="BackButton" type="Button" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/Toolbar"]
 unique_name_in_owner = true
@@ -381,14 +387,6 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(90, 24)
 layout_mode = 2
 text = "Main Menu"
-
-[node name="LifeBar" parent="Stage" instance=ExtResource("life_bar")]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 4.0
-offset_top = 4.0
-offset_right = 144.0
-offset_bottom = 28.0
 
 [node name="Conductor" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true

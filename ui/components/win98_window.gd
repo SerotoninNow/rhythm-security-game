@@ -3,6 +3,8 @@ class_name Win98Window
 extends PanelContainer
 ## a Windows 98 style window: a grey frame with a navy title bar and minimize / maximize / close buttons.
 ## put its contents under %Content. drag it around by the title bar; it stays inside its parent.
+## with controls_game_window on, the title bar acts as the game's own (borderless) window frame instead:
+## minimize / maximize / drag work on the real window, and close asks to quit (close_requested).
 
 signal minimize_requested
 signal close_requested
@@ -34,6 +36,12 @@ const GLYPH_RESTORE := preload("res://ui/textures/glyph_restore.png")
 		if is_node_ready():
 			_update_content_margin()
 
+@export var controls_game_window := false: ## the title bar minimizes, maximizes and drags the real game window.
+	set(value):
+		controls_game_window = value
+		if is_node_ready():
+			_update_maximize_glyph()
+
 var maximized := false
 var _restore_rect := Rect2()
 var _dragging := false
@@ -46,8 +54,10 @@ func _ready() -> void:
 	_update_content_margin()
 	if Engine.is_editor_hint():
 		return
-	%MinimizeButton.pressed.connect(minimize_requested.emit)
+	%MinimizeButton.pressed.connect(_on_minimize_pressed)
 	%MaximizeButton.pressed.connect(toggle_maximized)
+	get_window().size_changed.connect(_update_maximize_glyph)
+	_update_maximize_glyph()
 	%CloseButton.pressed.connect(close_requested.emit)
 	%TitleBar.gui_input.connect(_on_title_bar_input)
 	var parent := get_parent_control()
@@ -62,7 +72,24 @@ func center() -> void:
 func toggle_maximized() -> void:
 	if not can_maximize or dialog:
 		return
-	set_maximized(not maximized)
+	if controls_game_window:
+		var maxed := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MAXIMIZED
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if maxed else DisplayServer.WINDOW_MODE_MAXIMIZED)
+		_update_maximize_glyph.call_deferred()
+	else:
+		set_maximized(not maximized)
+
+func _on_minimize_pressed() -> void:
+	if controls_game_window:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MINIMIZED)
+	minimize_requested.emit()
+
+## the maximize button shows "restore" when the (real or in-game) window is maximized.
+func _update_maximize_glyph() -> void:
+	var maxed := maximized
+	if controls_game_window and not Engine.is_editor_hint():
+		maxed = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MAXIMIZED
+	%MaximizeButton.icon = GLYPH_RESTORE if maxed else GLYPH_MAXIMIZE
 
 ## fills the parent (or goes back to the old size). works even when the maximize button is hidden.
 func set_maximized(on: bool) -> void:
@@ -77,7 +104,7 @@ func set_maximized(on: bool) -> void:
 		size = _restore_rect.size
 		position = _restore_rect.position
 		_keep_inside_parent()
-	%MaximizeButton.icon = GLYPH_RESTORE if maximized else GLYPH_MAXIMIZE
+	_update_maximize_glyph()
 
 func _update_content_margin() -> void:
 	for side in ["left", "top", "right", "bottom"]:
@@ -91,6 +118,9 @@ func _on_title_bar_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.double_click:
 			toggle_maximized()
+		elif controls_game_window:
+			if event.pressed and DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_MAXIMIZED:
+				DisplayServer.window_start_drag() # the OS moves the window, like a real title bar
 		elif not maximized:
 			_dragging = event.pressed
 			_drag_offset = event.global_position - global_position

@@ -74,7 +74,7 @@ func _ready() -> void:
 	_build_schedule()
 
 	mail_window.set_maximized.call_deferred(true)
-	mail_window.close_requested.connect(_go_home)
+	mail_window.close_requested.connect(get_tree().quit) # it's the game's window frame, so close quits
 	%BackButton.pressed.connect(show_inbox)
 	%DeleteButton.pressed.connect(_delete_current)
 	%StartButton.pressed.connect(_start)

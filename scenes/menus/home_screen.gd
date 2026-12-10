@@ -1,7 +1,8 @@
 extends Control
-## the title screen: a Windows 98 desktop with one window holding the logo and the Start / Levels / Quit buttons.
-## minimizing the window sends it to the taskbar; clicking its taskbar button brings it back.
-## Levels opens a dialog to pick a level. the volume control sits in the top-left corner.
+## the title screen: a Windows 98 desktop with one full-size window holding the logo and the Start / Levels / Quit buttons.
+## the window's title bar is the game's own frame (the game runs borderless): it minimizes, maximizes,
+## drags and closes the real game window. its taskbar button minimizes the game too.
+## Levels opens a dialog to pick a level. the volume control sits in the window's top-left corner.
 
 @export var levels: Array[PackedScene] = [] ## the levels in order. Start plays the first one.
 
@@ -11,7 +12,6 @@ extends Control
 @onready var clock_label: Label = %ClockLabel
 
 func _ready() -> void:
-	window.minimize_requested.connect(_minimize)
 	window.close_requested.connect(_quit)
 	%StartButton.pressed.connect(_on_start_pressed)
 	%LevelsButton.pressed.connect(_open_levels)
@@ -22,7 +22,7 @@ func _ready() -> void:
 	task_button.toggled.connect(_on_task_button_toggled)
 	%ClockTimer.timeout.connect(_update_clock)
 	_update_clock()
-	window.center.call_deferred()
+	window.set_maximized.call_deferred(true) # the menu window fills the game window
 	%StartButton.grab_focus.call_deferred()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -67,13 +67,11 @@ func _close_levels() -> void:
 	if window.visible:
 		%LevelsButton.grab_focus()
 
-func _minimize() -> void:
-	task_button.button_pressed = false
-
+## like clicking the active program on a Windows taskbar: it minimizes. the button stays pressed.
 func _on_task_button_toggled(on: bool) -> void:
-	window.visible = on
-	if on:
-		%StartButton.grab_focus()
+	if not on:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MINIMIZED)
+		task_button.set_pressed_no_signal(true)
 
 func _quit() -> void:
 	get_tree().quit()

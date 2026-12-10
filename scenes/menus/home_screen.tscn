@@ -40,6 +40,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(400, 300)
 layout_mode = 0
 title = "Rhythm Security"
+controls_game_window = true
 
 [node name="Menu" type="VBoxContainer" parent="Desktop/Window/Layout/Content"]
 layout_mode = 2
@@ -104,6 +105,11 @@ size_flags_horizontal = 4
 focus_neighbor_top = NodePath("../LevelsButton")
 text = "Quit"
 
+[node name="VolumeControl" parent="Desktop/Window/Layout/Content" instance=ExtResource("volume")]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+
 [node name="LevelsWindow" parent="Desktop" instance=ExtResource("window")]
 unique_name_in_owner = true
 visible = false
@@ -152,12 +158,6 @@ custom_minimum_size = Vector2(75, 24)
 layout_mode = 2
 text = "Cancel"
 
-[node name="VolumeControl" parent="." instance=ExtResource("volume")]
-layout_mode = 0
-offset_left = 4.0
-offset_top = 4.0
-offset_right = 164.0
-offset_bottom = 28.0
 
 [node name="Taskbar" type="PanelContainer" parent="."]
 layout_mode = 1
