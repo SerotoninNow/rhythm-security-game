@@ -136,3 +136,34 @@ for x in range(9, 14):
 for y in range(12, 21):
     im.putpixel((3, y), GL)
 im.save(f"{out}/thumbs_up.png")
+
+# 16x16 trash can icon
+def from_art(name, art, colors):
+    rows = art.strip("\n").split("\n")
+    im = Image.new("RGBA", (16, 16), T)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in colors:
+                im.putpixel((x, y), colors[ch])
+    im.save(f"{out}/{name}.png")
+
+
+TRASH = """
+......####......
+.....#....#.....
+.##############.
+.#wwwwwwwwwwww#.
+.##############.
+..#wgwgwgwgwg#..
+..#wgwgwgwgwg#..
+..#wgwgwgwgwg#..
+..#wgwgwgwgwg#..
+..#wgwgwgwgwg#..
+..#wgwgwgwgwg#..
+..#wgwgwgwgwg#..
+..#wgwgwgwgwg#..
+..#gggggggggg#..
+...##########...
+................
+"""
+from_art("icon_trash", TRASH, {"#": K, "w": W, "g": DG})

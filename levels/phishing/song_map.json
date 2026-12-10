@@ -1,0 +1,20 @@
+{
+	"_help": "The level's timeline, matched to the song's sections. Bars count from 1 (one bar = 4 beats). Each section runs until the next one starts. beats_per_email: 4 = one email every bar, 8 = every 2 bars, 0 = no new email (a breather). status is shown in the mail window's status bar when the section starts (leave it out for none). Later, a section can get a different activity.",
+	"bpm": 136.0,
+	"first_beat_offset": 0.395,
+	"length_bars": 108,
+	"sections": [
+		{ "name": "Intro", "start_bar": 1, "activity": "email", "beats_per_email": 8, "status": "Here we go!" },
+		{ "name": "Verse", "start_bar": 9, "activity": "email", "beats_per_email": 8 },
+		{ "name": "Drop 1", "start_bar": 25, "activity": "email", "beats_per_email": 4, "status": "Here comes the spam!" },
+		{ "name": "Break", "start_bar": 39, "activity": "email", "beats_per_email": 0, "status": "Quick, catch up!" },
+		{ "name": "Drop 1b", "start_bar": 41, "activity": "email", "beats_per_email": 4 },
+		{ "name": "Stop", "start_bar": 48, "activity": "email", "beats_per_email": 0 },
+		{ "name": "Groove", "start_bar": 49, "activity": "email", "beats_per_email": 8 },
+		{ "name": "Breakdown", "start_bar": 65, "activity": "email", "beats_per_email": 16, "status": "It's quiet... too quiet." },
+		{ "name": "Drop 2", "start_bar": 73, "activity": "email", "beats_per_email": 4, "status": "Inbox overload!" },
+		{ "name": "Break", "start_bar": 87, "activity": "email", "beats_per_email": 0, "status": "Quick, catch up!" },
+		{ "name": "Final drop", "start_bar": 89, "activity": "email", "beats_per_email": 4, "status": "Last wave!" },
+		{ "name": "Outro", "start_bar": 104, "activity": "email", "beats_per_email": 0, "status": "Almost done..." }
+	]
+}

@@ -2,6 +2,7 @@
 # makes stand-in audio until real music exists:
 #   audio/music/placeholder_beat_120.wav  4 bars of drums + bass at 120 BPM (8 seconds, loops cleanly)
 #   audio/sfx/new_mail.wav                a two-note "new mail" chime
+#   audio/sfx/count_tick.wav              the click for the 1-2-3 count-in
 import math, random, struct, wave
 
 RATE = 22050
@@ -66,3 +67,10 @@ ding = [0.0] * int(0.6 * RATE)
 chime(1318.5, 0.3, 0, ding)                  # E6
 chime(1046.5, 0.45, int(0.12 * RATE), ding)  # C6
 save("audio/sfx/new_mail.wav", ding)
+
+# count-in tick: a short woodblock-like click
+tick = [0.0] * int(0.12 * RATE)
+for i in range(len(tick)):
+    t = i / RATE
+    tick[i] = (math.sin(2 * math.pi * 1250 * t) * 0.6 + math.sin(2 * math.pi * 2500 * t) * 0.2) * math.exp(-t * 45)
+save("audio/sfx/count_tick.wav", tick)

@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scripts/conductor.gd" id="conductor"]
 [ext_resource type="AudioStream" path="res://audio/music/ninajirachi_f_my_computer.ogg" id="music"]
 [ext_resource type="AudioStream" path="res://audio/sfx/new_mail.wav" id="new_mail"]
+[ext_resource type="AudioStream" path="res://audio/sfx/count_tick.wav" id="count_tick"]
+[ext_resource type="Texture2D" path="res://ui/textures/icon_trash.png" id="icon_trash"]
 
 [node name="PhishingLevel" type="Control"]
 layout_mode = 3
@@ -91,14 +93,6 @@ layout_mode = 2
 text = "1 of 20"
 vertical_alignment = 1
 
-[node name="NextButton" type="Button" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/Toolbar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(28, 22)
-layout_mode = 2
-tooltip_text = "Newest unread message"
-focus_mode = 0
-text = ">"
-
 [node name="InboxView" type="PanelContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -115,24 +109,35 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 0
 
-[node name="EmailView" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail"]
+[node name="EmailClip" type="Control" parent="Stage/Desktop/MailWindow/Layout/Content/Mail"]
 unique_name_in_owner = true
 visible = false
+clip_contents = true
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="EmailView" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/separation = 4
 
-[node name="Subject" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView"]
+[node name="Subject" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Subject"
 autowrap_mode = 3
 
-[node name="FromRow" type="HBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView"]
+[node name="FromRow" type="HBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView"]
 layout_mode = 2
 
-[node name="From" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView/FromRow"]
+[node name="From" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/FromRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -140,56 +145,82 @@ text = "Sender <sender@example.com>"
 clip_text = true
 text_overrun_behavior = 3
 
-[node name="Time" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView/FromRow"]
+[node name="Time" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/FromRow"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "11:58 AM"
 
-[node name="To" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView"]
+[node name="To" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.35, 0.35, 0.35, 1)
 text = "to me"
 
-[node name="BodyPanel" type="PanelContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView"]
+[node name="BodyPanel" type="PanelContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_type_variation = &"ListPanel"
 
-[node name="BodyMargin" type="MarginContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView/BodyPanel"]
+[node name="BodyMargin" type="MarginContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 10
 
-[node name="BodyBox" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView/BodyPanel/BodyMargin"]
+[node name="BodyBox" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin"]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="Body" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView/BodyPanel/BodyMargin/BodyBox"]
+[node name="Body" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Body"
 autowrap_mode = 3
 
-[node name="LinkBox" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView/BodyPanel/BodyMargin/BodyBox"]
+[node name="LinkBox" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="LinkPrompt" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView/BodyPanel/BodyMargin/BodyBox/LinkBox"]
+[node name="LinkPrompt" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/LinkBox"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Click here:"
 horizontal_alignment = 1
 
-[node name="LinkButton" type="LinkButton" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView/BodyPanel/BodyMargin/BodyBox/LinkBox"]
+[node name="LinkButton" type="LinkButton" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/LinkBox"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 focus_mode = 0
 theme_override_font_sizes/font_size = 24
 text = "https://example.com/"
+
+[node name="NavRow" type="HBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 8
+
+[node name="DeleteButton" type="Button" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/NavRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 32)
+layout_mode = 2
+tooltip_text = "Delete this email (Delete key)"
+focus_mode = 0
+text = "Delete"
+icon = ExtResource("icon_trash")
+expand_icon = false
+
+
+[node name="StartButton" type="Button" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 36)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 24
+text = "Start"
 
 [node name="StatusBar" type="HBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail"]
 layout_mode = 2
@@ -295,13 +326,16 @@ unique_name_in_owner = true
 stream = ExtResource("music")
 volume_db = -4.0
 script = ExtResource("conductor")
-bpm = 136.0
-first_beat_offset = 0.395
 
 [node name="NewMailSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
 stream = ExtResource("new_mail")
 volume_db = -6.0
+
+[node name="CountSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("count_tick")
+volume_db = -4.0
 
 [node name="FeedbackOverlay" parent="." instance=ExtResource("feedback")]
 unique_name_in_owner = true
