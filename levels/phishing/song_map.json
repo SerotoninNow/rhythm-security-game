@@ -1,5 +1,5 @@
 {
-	"_help": "The level's timeline, matched to the song's sections. Bars count from 1 (one bar = 4 beats). Each section runs until the next one starts. beats_per_email: 4 = one email every bar, 8 = every 2 bars, 0 = no new email (a breather). status is shown in the mail window's status bar when the section starts (leave it out for none). activity: \"email\" (mail arrives) or \"popup\" (pop-up ads, see levels/popups/popups.json); beats_per_email sets how often either lands.",
+	"_help": "The level's timeline, matched to the song's sections. Bars count from 1 (one bar = 4 beats). Each section runs until the next one starts. beats_per_email: 4 = one email every bar, 8 = every 2 bars, 0 = no new email (a breather). status is shown in the mail window's status bar when the section starts (leave it out for none). activity: \"email\" (mail arrives), \"popup\" (pop-up ads, see levels/popups/popups.json) or \"download\" (download pages, see levels/downloads/downloads.json); beats_per_email sets how often either lands.",
 	"bpm": 136.0,
 	"first_beat_offset": 0.395,
 	"length_bars": 108,
@@ -17,10 +17,10 @@
 		{ "name": "Drop 1b", "start_bar": 41, "activity": "popup", "beats_per_email": 4 },
 		{ "name": "Stop", "start_bar": 48, "activity": "popup", "beats_per_email": 0 },
 		{ "name": "Groove", "start_bar": 49, "activity": "popup", "beats_per_email": 8, "status": "More pop-ups..." },
-		{ "name": "Breakdown", "start_bar": 65, "activity": "email", "beats_per_email": 16, "status": "It's quiet... too quiet." },
-		{ "name": "Drop 2", "start_bar": 73, "activity": "email", "beats_per_email": 4, "status": "Inbox overload!" },
-		{ "name": "Break", "start_bar": 87, "activity": "email", "beats_per_email": 0, "status": "Quick, catch up!" },
-		{ "name": "Final drop", "start_bar": 89, "activity": "email", "beats_per_email": 4, "status": "Last wave!" },
-		{ "name": "Outro", "start_bar": 104, "activity": "email", "beats_per_email": 0, "status": "Almost done..." }
+		{ "name": "Breakdown", "start_bar": 65, "activity": "download", "beats_per_email": 16, "status": "It's quiet... too quiet." },
+		{ "name": "Drop 2", "start_bar": 73, "activity": "download", "beats_per_email": 4, "status": "Download frenzy!" },
+		{ "name": "Break", "start_bar": 87, "activity": "download", "beats_per_email": 0, "status": "Catch your breath..." },
+		{ "name": "Final drop", "start_bar": 89, "activity": "download", "beats_per_email": 4, "status": "Last wave!" },
+		{ "name": "Outro", "start_bar": 104, "activity": "download", "beats_per_email": 0, "status": "Almost done..." }
 	]
 }

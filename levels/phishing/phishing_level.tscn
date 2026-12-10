@@ -10,6 +10,7 @@
 [ext_resource type="AudioStream" path="res://audio/sfx/count_tick.wav" id="count_tick"]
 [ext_resource type="Script" path="res://ui/components/beat_meter.gd" id="beat_meter"]
 [ext_resource type="Script" path="res://levels/popups/popup_layer.gd" id="popup_layer"]
+[ext_resource type="Script" path="res://levels/downloads/download_page.gd" id="download_page"]
 [ext_resource type="Texture2D" path="res://ui/textures/toggle_off.png" id="toggle_off"]
 [ext_resource type="Texture2D" path="res://ui/textures/toggle_on.png" id="toggle_on"]
 [ext_resource type="Texture2D" path="res://ui/textures/icon_trash.png" id="icon_trash"]
@@ -88,12 +89,6 @@ tooltip_text = "Back to Inbox"
 focus_mode = 0
 text = "< Inbox"
 
-[node name="ToolbarTitle" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/Toolbar"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Inbox"
-vertical_alignment = 1
-
 [node name="Fill" type="Control" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/Toolbar"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -102,28 +97,11 @@ mouse_filter = 2
 [node name="Counter" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/Toolbar"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "1 of 20"
+text = "x1.0   000000 pts"
 vertical_alignment = 1
-
-[node name="InboxView" type="PanelContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 3
-theme_type_variation = &"ListPanel"
-
-[node name="Scroll" type="ScrollContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/InboxView"]
-layout_mode = 2
-horizontal_scroll_mode = 0
-
-[node name="Rows" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/InboxView/Scroll"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 0
 
 [node name="EmailClip" type="Control" parent="Stage/Desktop/MailWindow/Layout/Content/Mail"]
 unique_name_in_owner = true
-visible = false
 clip_contents = true
 layout_mode = 2
 size_flags_vertical = 3
@@ -309,6 +287,13 @@ icon = ExtResource("icon_trash")
 expand_icon = false
 
 
+[node name="DownloadView" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("download_page")
+
 [node name="StatusBar" type="HBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail"]
 layout_mode = 2
 theme_override_constants/separation = 2
@@ -376,7 +361,7 @@ unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 0
-title = "Mail"
+title = "Results"
 dialog = true
 
 [node name="ResultBox" type="VBoxContainer" parent="Stage/Desktop/ResultWindow/Layout/Content"]

@@ -12,11 +12,11 @@ extends Control
 ## each email gets a beat-locked cycle: it slides in on a beat, 2 beats to read, 1 to click, and the next one
 ## replaces it on its beat, clicked or not (an email left alone counts as missed). the "waiting for new mail"
 ## screen only shows if the player clicks early and the next email is still more than a beat away.
-## in the inbox list view mail piles up instead, and more than unread_limit unread emails hurts.
 ## the emails come from the player's seed, so every replay has the same links in the same places.
 ##
 ## sections marked "popup" in the song map send pop-up ads instead (see PopupLayer): close each one with
 ## the X in its own title bar before its click beat. clicking anything inside it hurts; too many open hurts.
+## sections marked "download" load download pages (see DownloadPage): click the real download before CLICK!.
 
 const HOME_SCENE := "res://scenes/menus/home_screen.tscn"
 const LEVEL_KEY := "phishing"
@@ -25,13 +25,19 @@ const LEVEL_PATH := "res://levels/phishing/level_%d.tscn" ## levels 1-3 are part
 @export var templates: JSON = preload("res://levels/phishing/emails.json")
 @export var song_map: JSON = preload("res://levels/phishing/song_map.json")
 @export var popup_data: JSON = preload("res://levels/popups/popups.json")
+@export var download_data: JSON = preload("res://levels/downloads/downloads.json")
 @export var part := 0 ## which part of the song to play (0, 1, 2 from song_map.json), or -1 for the whole song (level 4).
 @export_group("Difficulty")
 @export_range(0.0, 1.0) var link_chance := 1.0 ## how often an email has a link.
 @export_range(0.0, 1.0) var danger_chance := 0.5 ## how often a link is dangerous.
-@export var unread_limit := 6 ## more unread emails than this costs health when the next one arrives. 0 turns it off.
 @export var heal_streak := 2 ## this many correct choices in a row gives back 1 health. 0 turns it off.
 @export var popup_limit := 3 ## more open pop-ups than this costs health when the next one lands. 0 turns it off.
+@export_group("Score")
+@export var perfect_points := 100 ## clicked in the first 3/4 of the CLICK! beat.
+@export var early_points := 50 ## clicked while the READ bar was still filling.
+@export var slow_points := 50 ## clicked in the last 1/4 of the CLICK! beat (or later, for a pop-up).
+@export var multiplier_step := 0.2 ## each Perfect in a row adds this to the multiplier (Early or Slow resets it)...
+@export var max_multiplier := 2.0 ## ...up to this.
 @export_group("Effects")
 @export var shake_on_hurt := true
 @export var shake_strength := 6.0
@@ -58,11 +64,20 @@ Everything inside a pop-up is part of the ad, so don't click:
 Pop-ups you leave open pile up, and too many at once costs health.
 Close 2 in a row the safe way to get 1 health back."""
 
+const DOWNLOAD_HELP := """Download pages load on the beat. Click the real download before CLICK!
+The real one is the file you came for, from the website in the address bar.
+
+Fake downloads to dodge:
+-  a flashy button with a small Ad tag   (DOWNLOAD NOW from fastdl-cdn.biz)
+-  the right file from the wrong website   (from pixelpaint-download.net)
+-  a file that's secretly a program   (bio101_syllabus.pdf.exe)
+Wrong costs health; 2 right in a row heals 1."""
+
+const DOWNLOAD_SHORT := """Downloads: pick the one with no Ad tag, from the address bar's website, and the right file type."""
+
 const POPUP_SHORT := """Pop-ups: close them with the X in their title bar. Anything inside one is part of the ad."""
 
-const READ_COLOR := Color(0.35, 0.35, 0.35)
-const UNREAD_COLOR := Color(0, 0, 0)
-const HOVER_COLOR := Color(1, 1, 1)
+const READ_COLOR := Color(0.35, 0.35, 0.35) ## the unpicked Slow/Fast word.
 const SPEED_ON_COLOR := Color(0, 0, 0.502)
 const BEAT_LIGHT_ON := Color(0, 0.8, 0)
 const BEAT_LIGHT_OFF := Color(0, 0.25, 0)
@@ -75,24 +90,32 @@ const BEAT_LIGHT_OFF := Color(0, 0.25, 0)
 @onready var link_button: LinkButton = %LinkButton
 @onready var beat_meter: BeatMeter = %BeatMeter
 @onready var popup_layer: PopupLayer = %PopupLayer
+@onready var download_view: DownloadPage = %DownloadView
 
 var emails: Array[Dictionary] = [] ## every email in the level, in the order they arrive.
-var arrived := 0 ## how many of them are in the inbox so far.
-var current := -1 ## the open email. -1 is the inbox; arrived (one past the last) is "waiting for new mail".
+var arrived := 0 ## how many of them have arrived so far.
+var current := -1 ## the open email. -1 is none yet; arrived (one past the last) is "waiting for new mail".
 var level_beats := 0 ## the level ends on this beat.
 var start_beat := 0 ## the level's first beat. parts after the first start the music a bar earlier, for the count-in.
 var part_name := "Finale" ## shown after the level number, like the Levels menu.
 var popups: Array[Dictionary] = [] ## every pop-up in the level, in the order they land.
+var downloads: Array[Dictionary] = [] ## every download page in the level, in the order they load.
 var stats := {"safe_opened": 0, "phish_deleted": 0, "phish_clicked": 0, "safe_deleted": 0, "missed": 0,
-		"popups_closed": 0, "ads_clicked": 0, "popups_missed": 0}
+		"popups_closed": 0, "ads_clicked": 0, "popups_missed": 0,
+		"real_downloads": 0, "fake_downloads": 0, "downloads_missed": 0}
 
 var _arrival_beats := {} ## beat number -> true, for each beat a new email lands on.
 var _arrival_list: Array[int] = [] ## the same beats, in order: email i lands on _arrival_list[i].
 var _section_starts := {} ## beat number -> section, for status messages.
 var _popup_list: Array[int] = [] ## the beats pop-ups land on: pop-up i lands on _popup_list[i].
 var _popups_shown := 0
-var _streak := 0 ## correct choices in a row. a mistake or a miss starts it over.
-var _rows: Array[Button] = []
+var _download_list: Array[int] = [] ## the beats download pages load on.
+var _download_options: Array[int] = [] ## how many choices each page has.
+var _downloads_shown := 0
+var _streak := 0 ## correct choices in a row, for healing. a mistake or a miss starts it over.
+var score := 0
+var _combo := 0 ## Perfects counted toward the multiplier. Early or Slow resets it anywhere; a mistake or a miss
+		## resets it on emails and downloads, but not on pop-ups, so it keeps building there.
 var _finished := false
 var _shake_tween: Tween
 var _light_tween: Tween
@@ -105,9 +128,9 @@ func _ready() -> void:
 	_build_schedule()
 
 	mail_window.set_maximized.call_deferred(true)
-	mail_window.title = "Level %d - Inbox - Mail" % level_number()
+	mail_window.title = level_title() # matches the Levels menu
 	mail_window.close_requested.connect(get_tree().quit) # it's the game's window frame, so close quits
-	%BackButton.pressed.connect(show_inbox)
+	%BackButton.pressed.connect(_on_back_pressed)
 	%DeleteButton.pressed.connect(_delete_current)
 	%StartButton.pressed.connect(_start)
 	%SpeedToggle.button_pressed = GameState.fast_mode
@@ -124,6 +147,7 @@ func _ready() -> void:
 	popup_layer.closed_safely.connect(_on_popup_closed)
 	popup_layer.ad_clicked.connect(_on_ad_clicked)
 	popup_layer.missed.connect(_on_popup_missed)
+	download_view.chose.connect(_on_download_chosen)
 	conductor.beat.connect(_on_beat)
 	conductor.finished.connect(_on_song_finished)
 	open_email(0) # nothing has arrived yet, so this shows the instructions and the Start button
@@ -138,8 +162,9 @@ func _start() -> void:
 	_started = true
 	%StartButton.hide()
 	%SpeedBox.hide()
-	if emails.is_empty():
+	if emails.is_empty() and downloads.is_empty():
 		open_email(0) # a pop-up-only level swaps How to play for a short reminder
+	_update_back_button()
 	_set_status("Get ready...")
 	var beat := conductor.seconds_per_beat()
 	if start_beat >= 4:
@@ -162,6 +187,8 @@ func _build_schedule() -> void:
 	_arrival_beats.clear()
 	_arrival_list.clear()
 	_popup_list.clear()
+	_download_list.clear()
+	_download_options.clear()
 	_section_starts.clear()
 	_read_song_map()
 	popups = PopupLayer.generate(popup_data.data, _popup_list.size(), GameState.rng_for(LEVEL_KEY + ":popups"))
@@ -173,6 +200,15 @@ func _build_schedule() -> void:
 			popup_beats.append(_popup_list[i])
 	popups = kept_popups
 	_popup_list = popup_beats
+	downloads = DownloadPage.generate(download_data.data, _download_options, GameState.rng_for(LEVEL_KEY + ":downloads"))
+	var kept_downloads: Array[Dictionary] = []
+	var download_beats: Array[int] = []
+	for i in _download_list.size():
+		if _download_list[i] >= start_beat and _download_list[i] < level_beats:
+			kept_downloads.append(downloads[i])
+			download_beats.append(_download_list[i])
+	downloads = kept_downloads
+	_download_list = download_beats
 	var rng := GameState.rng_for(LEVEL_KEY)
 	emails = EmailGenerator.generate(templates.data.templates, _arrival_list.size(), rng, link_chance, danger_chance)
 	_add_times(rng)
@@ -245,12 +281,18 @@ func _read_song_map() -> void:
 			"popup":
 				for beat in range(start, end, every):
 					_popup_list.append(beat)
+			"download": # calm and very fast pages have 2 choices, the rest 3
+				for beat in range(start, end, every):
+					_download_list.append(beat)
+					_download_options.append(2 if every >= 8 or every <= 2 else 3)
 
 func _process(_delta: float) -> void:
 	var beats := conductor.song_time / conductor.seconds_per_beat()
 	if beat_meter.is_visible_in_tree():
 		beat_meter.set_position_beats(beats)
 	popup_layer.set_position_beats(beats)
+	if download_view.visible:
+		download_view.set_position_beats(beats)
 	if _finished: # keep the last time shown
 		return
 	var level_length := (level_beats - start_beat) * conductor.seconds_per_beat()
@@ -284,11 +326,14 @@ func _on_beat(number: int) -> void:
 	if _section_starts.has(number) and _section_starts[number].has("status"):
 		_set_status(_section_starts[number].status)
 	var popup_cue := popup_layer.on_beat(number)
-	if _popups_shown < popups.size() and _popup_list[_popups_shown] == number:
+	var page_cue := download_view.visible and not download_view.decided and number == download_view.click_beat
+	if _downloads_shown < downloads.size() and _download_list[_downloads_shown] == number:
+		_show_next_download()
+	elif _popups_shown < popups.size() and _popup_list[_popups_shown] == number:
 		_show_next_popup()
 	elif _arrival_beats.has(number) and arrived < emails.size():
 		_deliver_next_email()
-	elif click_cue_sound and (popup_cue or (number == beat_meter.click_beat and beat_meter.is_visible_in_tree() and not beat_meter.done)):
+	elif click_cue_sound and (popup_cue or page_cue or (number == beat_meter.click_beat and beat_meter.is_visible_in_tree() and not beat_meter.done)):
 		%CueSound.play()
 
 ## in case the song is shorter than the map says.
@@ -316,20 +361,52 @@ func _pulse_link(downbeat: bool) -> void:
 func _deliver_next_email() -> void:
 	var i := arrived
 	arrived += 1
-	_add_row(i)
 	%NewMailSound.play()
-	if %EmailClip.visible: # reading: the new email replaces whatever is open, on the beat
-		if current >= 0 and current < i and not emails[current].decided:
-			stats.missed += 1
-			_streak = 0
-			_set_status("Too slow! That one got away.")
-		_slide_to(i)
-	else:
-		_set_status("New message from %s" % emails[i].sender)
-	if unread_limit > 0 and _unread_count() > unread_limit:
-		_set_status("Inbox full! Read your mail to keep up.")
-		_hurt()
+	download_view.hide()
+	%EmailClip.show()
+	# the new email replaces whatever is open, on the beat
+	if current >= 0 and current < i and not emails[current].decided:
+		stats.missed += 1
+		_streak = 0
+		_combo = 0
+		_set_status("Too slow! That one got away.")
+	_slide_to(i)
 	_update_buttons()
+
+# --- downloads ---
+
+## the next page replaces the open one on its beat, chosen or not (an unchosen page counts as missed).
+func _show_next_download() -> void:
+	var i := _downloads_shown
+	_downloads_shown += 1
+	if download_view.visible and not download_view.decided:
+		stats.downloads_missed += 1
+		_streak = 0
+		_combo = 0
+		_set_status("Too slow! That page got away.")
+	var arrive := _download_list[i]
+	var deadline := _download_list[i + 1] if i + 1 < _download_list.size() else mini(arrive + 4, level_beats)
+	%EmailClip.hide()
+	download_view.show()
+	download_view.show_page(downloads[i], arrive, mini(deadline, arrive + 16))
+	%NewMailSound.play()
+
+func _on_download_chosen(real: bool, trick: String) -> void:
+	if _finished:
+		return
+	if real:
+		stats.real_downloads += 1
+		_judge(download_view.click_beat, download_view.judgment_spot())
+		_set_status("That's the real download. Nice!")
+		_count_good()
+		return
+	stats.fake_downloads += 1
+	_combo = 0
+	match trick:
+		"ad": _set_status("That was an ad! Look for the Ad tag.")
+		"other_site": _set_status("Wrong website! It didn't match the address bar.")
+		_: _set_status("That file was a program in disguise (.exe)!")
+	_hurt()
 
 # --- pop-ups ---
 
@@ -339,15 +416,17 @@ func _show_next_popup() -> void:
 	var arrive := _popup_list[i]
 	var deadline := _popup_list[i + 1] if i + 1 < _popup_list.size() else mini(arrive + 4, level_beats)
 	popup_layer.spawn(popups[i], arrive, deadline)
+	_update_buttons()
 	%PopupSound.play()
 	if popup_limit > 0 and popup_layer.open_count() > popup_limit:
 		_set_status("Too many pop-ups! Close them faster.")
 		_hurt()
 
-func _on_popup_closed() -> void:
+func _on_popup_closed(click_beat: int, at: Vector2) -> void:
 	stats.popups_closed += 1
-	feedback.show_good()
+	_judge(click_beat, at)
 	_set_status("Closed it the safe way!")
+	_update_buttons()
 	_count_good()
 
 func _on_ad_clicked(what: String) -> void:
@@ -357,30 +436,13 @@ func _on_ad_clicked(what: String) -> void:
 		"button": _set_status("That button was part of the ad!")
 		_: _set_status("You clicked the ad!")
 	_hurt()
+	_update_buttons()
 
 func _on_popup_missed() -> void:
 	stats.popups_missed += 1
 	_streak = 0
 
-# --- inbox ---
-
-func show_inbox() -> void:
-	current = -1
-	%InboxView.show()
-	%EmailClip.hide()
-	%BackButton.hide()
-	%ToolbarTitle.show()
-	_update_buttons()
-
-func _unread_count() -> int:
-	var count := 0
-	for i in arrived:
-		if not emails[i].read and not emails[i].deleted:
-			count += 1
-	return count
-
-func _in_inbox_count() -> int:
-	return range(arrived).filter(func(i): return not emails[i].deleted).size()
+# --- emails ---
 
 ## each email arrives a few minutes after the last, starting in the morning.
 func _add_times(rng: RandomNumberGenerator) -> void:
@@ -392,51 +454,6 @@ func _add_times(rng: RandomNumberGenerator) -> void:
 		email.decided = false
 		minutes += rng.randi_range(1, 4)
 
-## new rows go on top, like a real inbox, and flash once.
-func _add_row(i: int) -> void:
-	var email := emails[i]
-	var row := Button.new()
-	row.theme_type_variation = &"ListRow"
-	row.custom_minimum_size.y = 18
-	row.focus_mode = Control.FOCUS_NONE
-	var columns := HBoxContainer.new()
-	columns.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	columns.add_theme_constant_override("separation", 12)
-	row.add_child(columns)
-	columns.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	columns.offset_left = 4
-	columns.offset_right = -4
-	var preview := " ".join((email.body as String).replace("\n", " ").split(" ", false))
-	columns.add_child(_row_label(email.sender, 150, false))
-	columns.add_child(_row_label("%s - %s" % [email.subject, preview], 0, true))
-	columns.add_child(_row_label(email.time, 64, false))
-	row.pressed.connect(open_email.bind(i))
-	row.mouse_entered.connect(_color_row.bind(i, true))
-	row.mouse_exited.connect(_color_row.bind(i, false))
-	%Rows.add_child(row)
-	%Rows.move_child(row, 0)
-	_rows.append(row)
-	_color_row(i, false)
-	row.modulate = Color(0.4, 0.6, 1.0)
-	row.create_tween().tween_property(row, "modulate", Color.WHITE, conductor.seconds_per_beat())
-
-func _row_label(text: String, width: int, expand: bool) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.custom_minimum_size.x = width
-	label.clip_text = true
-	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	if expand:
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	return label
-
-func _color_row(i: int, hovered: bool) -> void:
-	var color := HOVER_COLOR if hovered else (READ_COLOR if emails[i].read else UNREAD_COLOR)
-	for label in _rows[i].get_child(0).get_children():
-		label.add_theme_color_override("font_color", color)
-
 # --- reading ---
 
 ## opens email i. i == arrived means "the next one hasn't come yet": show a waiting screen,
@@ -445,10 +462,7 @@ func open_email(i: int) -> void:
 	if _finished:
 		return
 	current = i
-	%InboxView.hide()
-	%EmailClip.show()
-	%ToolbarTitle.hide()
-	%BackButton.show()
+	_update_back_button()
 	if i >= arrived:
 		%From.text = ""
 		%Time.text = ""
@@ -461,7 +475,7 @@ func open_email(i: int) -> void:
 		if arrived == 0 and not _started:
 			%Subject.text = "How to play"
 			%Body.text = _instructions()
-		elif emails.is_empty():
+		elif emails.is_empty() and not popups.is_empty():
 			%Subject.text = "Pop-ups incoming!"
 			%Body.text = "Close each pop-up with the X in its title bar.\nAnything inside a pop-up is part of the ad."
 		elif arrived < emails.size():
@@ -472,8 +486,6 @@ func open_email(i: int) -> void:
 			%Body.text = "That's everything!"
 	else:
 		var email := emails[i]
-		email.read = true
-		_color_row(i, false)
 		%Subject.text = email.subject
 		%From.text = "%s <%s>" % [email.sender, email.address]
 		%Time.text = email.time
@@ -492,11 +504,18 @@ func open_email(i: int) -> void:
 
 ## How to play covers what this level has: emails, pop-ups, or both (the short pop-up rules then).
 func _instructions() -> String:
-	if emails.is_empty():
-		return POPUP_HELP
-	if popups.is_empty():
+	var kinds := [not emails.is_empty(), not popups.is_empty(), not downloads.is_empty()].count(true)
+	if kinds <= 1:
+		if not popups.is_empty():
+			return POPUP_HELP
+		if not downloads.is_empty():
+			return DOWNLOAD_HELP
 		return EMAIL_HELP
-	return EMAIL_HELP.replace("\n\n", "\n") + "\n" + POPUP_SHORT # packed tighter to fit both
+	var text: String = EMAIL_HELP.replace("\n\n", "\n") if not emails.is_empty() else ""
+	for extra in [[popups, POPUP_SHORT], [downloads, DOWNLOAD_SHORT]]:
+		if not (extra[0] as Array).is_empty():
+			text += ("\n" if text != "" else "") + extra[1]
+	return text # packed tighter to fit everything
 
 ## the meter covers the beats from the latest arrival to the next one; the beat before the next is the click beat.
 func _set_meter_window(email: Dictionary) -> void:
@@ -506,7 +525,7 @@ func _set_meter_window(email: Dictionary) -> void:
 	beat_meter.set_window(start, end - 1, end)
 	beat_meter.done = email.decided
 
-## the next email still in the inbox after i, in the order they arrived (or arrived if none yet).
+## the next email not yet deleted after i, in the order they arrived (or arrived if none yet).
 func _next_index(i: int) -> int:
 	for j in range(i + 1, arrived):
 		if not emails[j].deleted:
@@ -544,12 +563,19 @@ func _after_choice() -> void:
 	elif arrived >= emails.size() or conductor.time_until_beat(_arrival_list[arrived]) > conductor.seconds_per_beat() * 1.1:
 		_slide_to(arrived)
 
+## "< Menu" only on How to play (back to the main menu); hidden once the level starts.
+func _update_back_button() -> void:
+	%BackButton.visible = not _started
+	%BackButton.text = "< Menu"
+	%BackButton.tooltip_text = "Back to the main menu"
+
+func _on_back_pressed() -> void:
+	if not _started:
+		_go_home()
+
 func _update_buttons() -> void:
 	%DeleteButton.disabled = current < 0 or current >= arrived or emails[current].decided
-	if current < 0:
-		%Counter.text = "%d messages, %d unread" % [_in_inbox_count(), _unread_count()]
-	else:
-		%Counter.text = "%d unread" % _unread_count()
+	%Counter.text = "x%.1f   %06d pts" % [multiplier(), score]
 
 # --- choices ---
 
@@ -563,11 +589,12 @@ func _on_link_pressed() -> void:
 	link_button.disabled = true
 	if email.kind == EmailGenerator.LinkKind.SAFE:
 		stats.safe_opened += 1
-		feedback.show_good()
+		_judge(beat_meter.click_beat, beat_meter.get_global_rect().get_center())
 		_set_status("Safe link. Nice!")
 		_count_good()
 	else:
 		stats.phish_clicked += 1
+		_combo = 0
 		_set_status("That link was a trap!")
 		_hurt()
 	beat_meter.done = true
@@ -584,18 +611,48 @@ func _delete_current() -> void:
 	email.decided = true
 	if email.kind == EmailGenerator.LinkKind.DANGEROUS:
 		stats.phish_deleted += 1
-		feedback.show_good()
+		_judge(beat_meter.click_beat, beat_meter.get_global_rect().get_center())
 		_set_status("Phish caught!")
 		_count_good()
 	else:
 		stats.safe_deleted += 1
+		_combo = 0
 		_hurt()
 		_set_status("That one was safe! You deleted real mail.")
 	email.deleted = true
-	_rows[current].hide()
 	beat_meter.done = true
 	_update_buttons()
 	_after_choice()
+
+# --- score ---
+
+func multiplier() -> float:
+	return minf(1.0 + multiplier_step * _combo, max_multiplier)
+
+## scores a correct answer by when it came, relative to its CLICK! beat:
+## Early before it, Perfect in its first 3/4, Slow after that.
+## Perfect is multiplied and builds the multiplier; Early and Slow score flat and reset it.
+func _judge(click_beat: int, at: Vector2) -> void:
+	var beats := conductor.song_time / conductor.seconds_per_beat()
+	var text := "Perfect!"
+	var color := Color(1, 0.85, 0.1)
+	var points := perfect_points
+	if beats < click_beat:
+		text = "Early"
+		color = Color(0.45, 0.75, 1)
+		points = early_points
+	elif beats >= click_beat + 0.75:
+		text = "Slow"
+		color = Color(1, 0.55, 0.15)
+		points = slow_points
+	if text == "Perfect!":
+		points = roundi(points * multiplier())
+		_combo += 1
+	else:
+		_combo = 0
+	score += points
+	feedback.show_judgment("%s +%d" % [text, points], color, at)
+	_update_buttons()
 
 ## a correct choice: every heal_streak in a row gives back 1 health (the status bar says so).
 func _count_good() -> void:
@@ -606,6 +663,7 @@ func _count_good() -> void:
 func _hurt() -> void:
 	_streak = 0
 	feedback.show_hurt()
+	_update_buttons.call_deferred() # the multiplier may have reset
 	_shake()
 	life_bar.damage()
 
@@ -640,21 +698,34 @@ func _finish(won: bool) -> void:
 	else:
 		conductor.stop()
 	if won:
-		%ResultTitle.text = "You survived the pop-ups!" if emails.is_empty() else "You survived the inbox!"
+		var kinds := [not emails.is_empty(), not popups.is_empty(), not downloads.is_empty()]
+		if kinds.count(true) > 1:
+			%ResultTitle.text = "You survived it all!"
+		elif kinds[1]:
+			%ResultTitle.text = "You survived the pop-ups!"
+		elif kinds[2]:
+			%ResultTitle.text = "You dodged the fakes!"
+		else:
+			%ResultTitle.text = "You survived the inbox!"
 	else:
 		%ResultTitle.text = "Computer compromised!"
-	var lines: Array[String] = []
+	var lines: Array[String] = ["Score: %d pts" % score]
 	if not emails.is_empty():
 		lines.append("Safe links opened: %d\nPhishing emails deleted: %d\nDangerous links clicked: %d\nSafe emails deleted: %d\nMissed emails: %d" % [
 			stats.safe_opened, stats.phish_deleted, stats.phish_clicked, stats.safe_deleted, stats.missed])
 	if not popups.is_empty():
 		lines.append("Pop-ups closed safely: %d\nAds clicked: %d\nPop-ups left open: %d" % [
 			stats.popups_closed, stats.ads_clicked, stats.popups_missed])
+	if not downloads.is_empty():
+		lines.append("Real downloads: %d\nFake downloads clicked: %d\nPages missed: %d" % [
+			stats.real_downloads, stats.fake_downloads, stats.downloads_missed])
 	if not won:
 		if not emails.is_empty():
 			lines.append("Check the spelling, the numbers and the https://\nbefore you click.")
 		if not popups.is_empty():
 			lines.append("Close pop-ups with the X in their title bar.")
+		if not downloads.is_empty():
+			lines.append("Check for an Ad tag, the website and the file type.")
 	%ResultMessage.text = "\n\n".join(lines)
 	%NextButton.visible = won and _next_level_path() != ""
 	%Blocker.show()

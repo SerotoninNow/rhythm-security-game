@@ -5,7 +5,7 @@ extends Control
 ## the picture, its button (even one that says "Close"), and the fake X sometimes drawn on the picture.
 ## a pop-up left open past its click beat stays open (missed); the level decides what too many open costs.
 
-signal closed_safely ## the player used the real X.
+signal closed_safely(click_beat: int, at: Vector2) ## the player used the real X. at: the pop-up's middle.
 signal ad_clicked(what: String) ## "picture", "button" or "fake_x".
 signal missed ## a pop-up's time ran out and it's still open.
 
@@ -139,6 +139,6 @@ func _resolve(entry: Dictionary, how: String) -> void:
 	tween.tween_property(win, "scale", Vector2.ONE * 0.6, 0.06)
 	tween.tween_callback(win.queue_free)
 	if how == "closed":
-		closed_safely.emit()
+		closed_safely.emit(entry.click_beat, win.get_global_rect().get_center())
 	else:
 		ad_clicked.emit(how)
