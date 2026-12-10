@@ -1,0 +1,206 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/menus/home_screen.gd" id="script"]
+[ext_resource type="PackedScene" path="res://ui/components/win98_window.tscn" id="window"]
+[ext_resource type="PackedScene" path="res://ui/components/volume_control.tscn" id="volume"]
+[ext_resource type="PackedScene" path="res://levels/phishing/phishing_level.tscn" id="level_1"]
+
+[node name="HomeScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("script")
+levels = Array[PackedScene]([ExtResource("level_1")])
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0.502, 0.502, 1)
+
+[node name="Desktop" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Window" parent="Desktop" instance=ExtResource("window")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 300)
+layout_mode = 0
+title = "Rhythm Security"
+
+[node name="Menu" type="VBoxContainer" parent="Desktop/Window/Layout/Content"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 8
+
+[node name="Logo" type="VBoxContainer" parent="Desktop/Window/Layout/Content/Menu"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = -8
+
+[node name="Rhythm" type="Label" parent="Desktop/Window/Layout/Content/Menu/Logo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0.502, 1)
+theme_override_colors/font_shadow_color = Color(0.502, 0.502, 0.502, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 48
+text = "RHYTHM"
+
+[node name="SecurityIndent" type="MarginContainer" parent="Desktop/Window/Layout/Content/Menu/Logo"]
+layout_mode = 2
+theme_override_constants/margin_left = 48
+
+[node name="Security" type="Label" parent="Desktop/Window/Layout/Content/Menu/Logo/SecurityIndent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0.502, 1)
+theme_override_colors/font_shadow_color = Color(0.502, 0.502, 0.502, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 48
+text = "SECURITY"
+
+[node name="Spacer" type="Control" parent="Desktop/Window/Layout/Content/Menu"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StartButton" type="Button" parent="Desktop/Window/Layout/Content/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_neighbor_bottom = NodePath("../LevelsButton")
+text = "Start"
+
+[node name="LevelsButton" type="Button" parent="Desktop/Window/Layout/Content/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_neighbor_top = NodePath("../StartButton")
+focus_neighbor_bottom = NodePath("../QuitButton")
+text = "Levels"
+
+[node name="QuitButton" type="Button" parent="Desktop/Window/Layout/Content/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_neighbor_top = NodePath("../LevelsButton")
+text = "Quit"
+
+[node name="LevelsWindow" parent="Desktop" instance=ExtResource("window")]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 0
+title = "Levels"
+dialog = true
+
+[node name="LevelsMenu" type="VBoxContainer" parent="Desktop/LevelsWindow/Layout/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Prompt" type="Label" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu"]
+layout_mode = 2
+text = "Choose a level:"
+
+[node name="LevelList" type="VBoxContainer" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Level1Button" type="Button" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu/LevelList"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "Level 1"
+
+[node name="Level2Button" type="Button" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu/LevelList"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "Level 2"
+
+[node name="Footer" type="HBoxContainer" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu"]
+layout_mode = 2
+
+[node name="SeedLabel" type="Label" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.35, 0.35, 0.35, 1)
+text = "Seed: 0"
+vertical_alignment = 1
+
+[node name="CancelButton" type="Button" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(75, 24)
+layout_mode = 2
+text = "Cancel"
+
+[node name="VolumeControl" parent="." instance=ExtResource("volume")]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 164.0
+offset_bottom = 28.0
+
+[node name="Taskbar" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"Taskbar"
+
+[node name="Row" type="HBoxContainer" parent="Taskbar"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TaskButton" type="Button" parent="Taskbar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 22)
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_pressed = true
+text = "Rhythm Security"
+alignment = 0
+text_overrun_behavior = 3
+
+[node name="Fill" type="Control" parent="Taskbar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Clock" type="PanelContainer" parent="Taskbar/Row"]
+layout_mode = 2
+theme_type_variation = &"StatusPanel"
+
+[node name="ClockLabel" type="Label" parent="Taskbar/Row/Clock"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "12:00 PM"
+vertical_alignment = 1
+
+[node name="ClockTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 5.0
+autostart = true

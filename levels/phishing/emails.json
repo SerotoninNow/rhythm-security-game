@@ -1,0 +1,113 @@
+{
+	"_help": "Email templates for the phishing level. Every company and domain here is made up. Each email picks a template at random (from the player's seed). If it gets a link, the link is https://<domain><path> when safe, or a twisted version of it when dangerous. link_prompt is the line shown above the link.",
+	"templates": [
+		{
+			"sender": "Northfield Student Portal",
+			"address": "noreply@northfield.edu",
+			"domain": "northfield.edu",
+			"path": "/portal/password",
+			"subject": "Your password expires in 3 days",
+			"body": "Hello,\n\nYour Northfield account password will expire soon. To keep access to email, classes and your grades, please update your password before it expires.",
+			"link_prompt": "Update your password:"
+		},
+		{
+			"sender": "MegaBank Alerts",
+			"address": "alerts@megabank.com",
+			"domain": "megabank.com",
+			"path": "/statements",
+			"subject": "Your monthly statement is ready",
+			"body": "Your statement for the account ending in 4417 is now available to view online.\n\nThank you for banking with MegaBank.",
+			"link_prompt": "View your statement:"
+		},
+		{
+			"sender": "ParcelPoint Delivery",
+			"address": "tracking@parcelpoint.com",
+			"domain": "parcelpoint.com",
+			"path": "/track",
+			"subject": "Your package is out for delivery",
+			"body": "Good news! Your package is on its way and should arrive today by 8 PM.\n\nSomeone may need to be home to sign for it.",
+			"link_prompt": "Track your package:"
+		},
+		{
+			"sender": "StreamBox",
+			"address": "billing@streambox.tv",
+			"domain": "streambox.tv",
+			"path": "/account/billing",
+			"subject": "We couldn't process your payment",
+			"body": "Hi there,\n\nYour last StreamBox payment didn't go through. Please check your payment details so your shows aren't interrupted.",
+			"link_prompt": "Check your billing info:"
+		},
+		{
+			"sender": "FriendSpace",
+			"address": "security@friendspace.com",
+			"domain": "friendspace.com",
+			"path": "/security",
+			"subject": "New login from an unknown device",
+			"body": "We noticed a new login to your FriendSpace account from a device we don't recognize.\n\nIf this was you, you can ignore this message.",
+			"link_prompt": "Review recent activity:"
+		},
+		{
+			"sender": "ShopSmart Orders",
+			"address": "orders@shopsmart.com",
+			"domain": "shopsmart.com",
+			"path": "/orders",
+			"subject": "Your order has shipped",
+			"body": "Thanks for shopping with ShopSmart! Your order of 1 item has shipped and is on its way.",
+			"link_prompt": "View your order:"
+		},
+		{
+			"sender": "CloudLocker",
+			"address": "share@cloudlocker.net",
+			"domain": "cloudlocker.net",
+			"path": "/shared/files",
+			"subject": "A file was shared with you",
+			"body": "Jordan shared \"Group Project Final.docx\" with you on CloudLocker.\n\nYou can open it from your shared files.",
+			"link_prompt": "Open the file:"
+		},
+		{
+			"sender": "CareerLink",
+			"address": "jobs@careerlink.com",
+			"domain": "careerlink.com",
+			"path": "/applications",
+			"subject": "Update on your internship application",
+			"body": "Dear applicant,\n\nThank you for applying for the Summer Intern position. There is a new update on your application.",
+			"link_prompt": "See your application:"
+		},
+		{
+			"sender": "PixelPlay Store",
+			"address": "gifts@pixelplay.net",
+			"domain": "pixelplay.net",
+			"path": "/redeem",
+			"subject": "You received a gift card!",
+			"body": "A friend sent you a $25 PixelPlay gift card.\n\nRedeem it before it expires at the end of the month.",
+			"link_prompt": "Redeem your gift:"
+		},
+		{
+			"sender": "BrightPower Utilities",
+			"address": "billing@brightpower.com",
+			"domain": "brightpower.com",
+			"path": "/pay",
+			"subject": "Your electric bill is due soon",
+			"body": "Your BrightPower bill of $64.20 is due on the 15th.\n\nPay on time to avoid a late fee.",
+			"link_prompt": "Pay your bill:"
+		},
+		{
+			"sender": "Northfield Library",
+			"address": "library@northfield.edu",
+			"domain": "northfield.edu",
+			"path": "/library/account",
+			"subject": "Overdue item notice",
+			"body": "The following item is now overdue: \"Networking Basics, 3rd Edition\".\n\nPlease return or renew it to avoid fines.",
+			"link_prompt": "Renew your item:"
+		},
+		{
+			"sender": "Campus Housing",
+			"address": "housing@northfield.edu",
+			"domain": "northfield.edu",
+			"path": "/housing/packages",
+			"subject": "You have a package at the front desk",
+			"body": "A package addressed to you has arrived at the Riverside Hall front desk.\n\nBring your student ID to pick it up.",
+			"link_prompt": "See pickup details:"
+		}
+	]
+}

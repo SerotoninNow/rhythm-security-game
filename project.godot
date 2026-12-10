@@ -11,13 +11,27 @@ config_version=5
 [application]
 
 config/name="Rhythm Security"
+run/main_scene="res://scenes/menus/home_screen.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
+[autoload]
+
+GameState="*res://scripts/game_state.gd"
+
 [display]
 
+window/size/viewport_width=640
+window/size/viewport_height=480
+window/size/window_width_override=1280
+window/size/window_height_override=960
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/stretch/scale_mode="integer"
+
+[gui]
+
+theme/custom="res://ui/theme/win98_theme.tres"
 
 [physics]
 
@@ -25,4 +39,6 @@ window/stretch/aspect="expand"
 
 [rendering]
 
+textures/canvas_textures/default_texture_filter=0
+environment/defaults/default_clear_color=Color(0, 0.502, 0.502, 1)
 rendering_device/driver.windows="d3d12"

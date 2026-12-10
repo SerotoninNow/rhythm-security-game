@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/components/win98_window.gd" id="script"]
+[ext_resource type="Texture2D" path="res://ui/textures/glyph_minimize.png" id="glyph_minimize"]
+[ext_resource type="Texture2D" path="res://ui/textures/glyph_maximize.png" id="glyph_maximize"]
+[ext_resource type="Texture2D" path="res://ui/textures/glyph_close.png" id="glyph_close"]
+
+[node name="Win98Window" type="PanelContainer"]
+offset_right = 240.0
+offset_bottom = 160.0
+script = ExtResource("script")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="TitleBar" type="PanelContainer" parent="Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+theme_type_variation = &"TitleBar"
+
+[node name="Row" type="HBoxContainer" parent="Layout/TitleBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="TitleLabel" type="Label" parent="Layout/TitleBar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text = "Window"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="MinimizeButton" type="Button" parent="Layout/TitleBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 14)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Minimize"
+focus_mode = 0
+theme_type_variation = &"CaptionButton"
+icon = ExtResource("glyph_minimize")
+icon_alignment = 1
+
+[node name="MaximizeButton" type="Button" parent="Layout/TitleBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 14)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Maximize"
+focus_mode = 0
+theme_type_variation = &"CaptionButton"
+icon = ExtResource("glyph_maximize")
+icon_alignment = 1
+
+[node name="Gap" type="Control" parent="Layout/TitleBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(2, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CloseButton" type="Button" parent="Layout/TitleBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 14)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Close"
+focus_mode = 0
+theme_type_variation = &"CaptionButton"
+icon = ExtResource("glyph_close")
+icon_alignment = 1
+
+[node name="Content" type="MarginContainer" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12

@@ -1,0 +1,224 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://ui/fonts/w95fa.woff2" id="font"]
+[ext_resource type="Texture2D" path="res://ui/textures/button_normal.png" id="button_normal"]
+[ext_resource type="Texture2D" path="res://ui/textures/button_pressed.png" id="button_pressed"]
+[ext_resource type="Texture2D" path="res://ui/textures/focus.png" id="focus"]
+[ext_resource type="Texture2D" path="res://ui/textures/window_frame.png" id="window_frame"]
+[ext_resource type="Texture2D" path="res://ui/textures/frame_sunken.png" id="frame_sunken"]
+[ext_resource type="Texture2D" path="res://ui/textures/status_sunken.png" id="status_sunken"]
+[ext_resource type="Texture2D" path="res://ui/textures/taskbar.png" id="taskbar"]
+[ext_resource type="Texture2D" path="res://ui/textures/slider_thumb.png" id="slider_thumb"]
+[ext_resource type="Texture2D" path="res://ui/textures/frame_sunken_white.png" id="frame_sunken_white"]
+
+[sub_resource type="StyleBoxTexture" id="button_normal"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+texture = ExtResource("button_normal")
+texture_margin_left = 2.0
+texture_margin_top = 2.0
+texture_margin_right = 2.0
+texture_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxTexture" id="button_pressed"]
+content_margin_left = 9.0
+content_margin_top = 5.0
+content_margin_right = 7.0
+content_margin_bottom = 3.0
+texture = ExtResource("button_pressed")
+texture_margin_left = 2.0
+texture_margin_top = 2.0
+texture_margin_right = 2.0
+texture_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxTexture" id="focus"]
+texture = ExtResource("focus")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="caption_normal"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+texture = ExtResource("button_normal")
+texture_margin_left = 2.0
+texture_margin_top = 2.0
+texture_margin_right = 2.0
+texture_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxTexture" id="caption_pressed"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 1.0
+content_margin_bottom = 1.0
+texture = ExtResource("button_pressed")
+texture_margin_left = 2.0
+texture_margin_top = 2.0
+texture_margin_right = 2.0
+texture_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxTexture" id="window_frame"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+texture = ExtResource("window_frame")
+texture_margin_left = 2.0
+texture_margin_top = 2.0
+texture_margin_right = 2.0
+texture_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxTexture" id="frame_sunken"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+texture = ExtResource("frame_sunken")
+texture_margin_left = 2.0
+texture_margin_top = 2.0
+texture_margin_right = 2.0
+texture_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxTexture" id="status_sunken"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+texture = ExtResource("status_sunken")
+texture_margin_left = 1.0
+texture_margin_top = 1.0
+texture_margin_right = 1.0
+texture_margin_bottom = 1.0
+
+[sub_resource type="StyleBoxTexture" id="taskbar"]
+content_margin_left = 2.0
+content_margin_top = 4.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+texture = ExtResource("taskbar")
+texture_margin_top = 2.0
+
+[sub_resource type="Gradient" id="title_gradient"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0.502, 1, 0.063, 0.518, 0.816, 1)
+
+[sub_resource type="GradientTexture2D" id="title_gradient_texture"]
+gradient = SubResource("title_gradient")
+width = 256
+height = 1
+
+[sub_resource type="StyleBoxTexture" id="title_bar"]
+content_margin_left = 3.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+texture = SubResource("title_gradient_texture")
+
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[sub_resource type="StyleBoxTexture" id="slider_track"]
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+texture = ExtResource("frame_sunken")
+texture_margin_left = 2.0
+texture_margin_top = 2.0
+texture_margin_right = 2.0
+texture_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxTexture" id="list_panel"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+texture = ExtResource("frame_sunken_white")
+texture_margin_left = 2.0
+texture_margin_top = 2.0
+texture_margin_right = 2.0
+texture_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="list_row_hover"]
+bg_color = Color(0, 0, 0.502, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="scroll_track"]
+content_margin_left = 8.0
+content_margin_right = 8.0
+bg_color = Color(0.875, 0.875, 0.875, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxTexture" id="scroll_grabber"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+texture = ExtResource("button_normal")
+texture_margin_left = 2.0
+texture_margin_top = 2.0
+texture_margin_right = 2.0
+texture_margin_bottom = 2.0
+
+[resource]
+default_font = ExtResource("font")
+default_font_size = 16
+Button/colors/font_color = Color(0, 0, 0, 1)
+Button/colors/font_disabled_color = Color(0.502, 0.502, 0.502, 1)
+Button/colors/font_focus_color = Color(0, 0, 0, 1)
+Button/colors/font_hover_color = Color(0, 0, 0, 1)
+Button/colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+Button/colors/font_pressed_color = Color(0, 0, 0, 1)
+Button/styles/disabled = SubResource("button_normal")
+Button/styles/focus = SubResource("focus")
+Button/styles/hover = SubResource("button_normal")
+Button/styles/hover_pressed = SubResource("button_pressed")
+Button/styles/normal = SubResource("button_normal")
+Button/styles/pressed = SubResource("button_pressed")
+CaptionButton/base_type = &"Button"
+CaptionButton/styles/focus = SubResource("empty")
+CaptionButton/styles/hover = SubResource("caption_normal")
+CaptionButton/styles/hover_pressed = SubResource("caption_pressed")
+CaptionButton/styles/normal = SubResource("caption_normal")
+CaptionButton/styles/pressed = SubResource("caption_pressed")
+HSlider/icons/grabber = ExtResource("slider_thumb")
+HSlider/icons/grabber_highlight = ExtResource("slider_thumb")
+HSlider/styles/focus = SubResource("empty")
+HSlider/styles/grabber_area = SubResource("empty")
+HSlider/styles/grabber_area_highlight = SubResource("empty")
+HSlider/styles/slider = SubResource("slider_track")
+Label/colors/font_color = Color(0, 0, 0, 1)
+LinkButton/colors/font_color = Color(0, 0, 1, 1)
+LinkButton/colors/font_disabled_color = Color(0.502, 0, 0.502, 1)
+LinkButton/colors/font_focus_color = Color(0, 0, 1, 1)
+LinkButton/colors/font_hover_color = Color(0, 0, 1, 1)
+LinkButton/colors/font_pressed_color = Color(1, 0, 0, 1)
+LinkButton/styles/focus = SubResource("empty")
+ListPanel/base_type = &"PanelContainer"
+ListPanel/styles/panel = SubResource("list_panel")
+ListRow/base_type = &"Button"
+ListRow/styles/focus = SubResource("empty")
+ListRow/styles/hover = SubResource("list_row_hover")
+ListRow/styles/hover_pressed = SubResource("list_row_hover")
+ListRow/styles/normal = SubResource("empty")
+ListRow/styles/pressed = SubResource("list_row_hover")
+PanelContainer/styles/panel = SubResource("window_frame")
+SunkenPanel/base_type = &"PanelContainer"
+SunkenPanel/styles/panel = SubResource("frame_sunken")
+StatusPanel/base_type = &"PanelContainer"
+StatusPanel/styles/panel = SubResource("status_sunken")
+Taskbar/base_type = &"PanelContainer"
+Taskbar/styles/panel = SubResource("taskbar")
+TitleBar/base_type = &"PanelContainer"
+TitleBar/styles/panel = SubResource("title_bar")
+TitleLabel/base_type = &"Label"
+TitleLabel/colors/font_color = Color(1, 1, 1, 1)
+VScrollBar/styles/grabber = SubResource("scroll_grabber")
+VScrollBar/styles/grabber_highlight = SubResource("scroll_grabber")
+VScrollBar/styles/grabber_pressed = SubResource("scroll_grabber")
+VScrollBar/styles/scroll = SubResource("scroll_track")
+VScrollBar/styles/scroll_focus = SubResource("scroll_track")

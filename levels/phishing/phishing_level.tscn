@@ -1,0 +1,308 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/phishing/phishing_level.gd" id="script"]
+[ext_resource type="PackedScene" path="res://ui/components/win98_window.tscn" id="window"]
+[ext_resource type="PackedScene" path="res://ui/components/life_bar.tscn" id="life_bar"]
+[ext_resource type="PackedScene" path="res://ui/effects/feedback_overlay.tscn" id="feedback"]
+[ext_resource type="Script" path="res://scripts/conductor.gd" id="conductor"]
+[ext_resource type="AudioStream" path="res://audio/music/ninajirachi_f_my_computer.ogg" id="music"]
+[ext_resource type="AudioStream" path="res://audio/sfx/new_mail.wav" id="new_mail"]
+
+[node name="PhishingLevel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0.502, 0.502, 1)
+
+[node name="Stage" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Desktop" type="Control" parent="Stage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 32.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MailWindow" parent="Stage/Desktop" instance=ExtResource("window")]
+unique_name_in_owner = true
+layout_mode = 0
+title = "Inbox - Mail"
+dialog = true
+content_margin = 4
+
+[node name="Mail" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Toolbar" type="HBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BackButton" type="Button" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 22)
+layout_mode = 2
+tooltip_text = "Back to Inbox"
+focus_mode = 0
+text = "< Inbox"
+
+[node name="ToolbarTitle" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Inbox"
+vertical_alignment = 1
+
+[node name="Fill" type="Control" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/Toolbar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Counter" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "1 of 20"
+vertical_alignment = 1
+
+[node name="NextButton" type="Button" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 22)
+layout_mode = 2
+tooltip_text = "Newest unread message"
+focus_mode = 0
+text = ">"
+
+[node name="InboxView" type="PanelContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"ListPanel"
+
+[node name="Scroll" type="ScrollContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/InboxView"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/InboxView/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="EmailView" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+
+[node name="Subject" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Subject"
+autowrap_mode = 3
+
+[node name="FromRow" type="HBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView"]
+layout_mode = 2
+
+[node name="From" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView/FromRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Sender <sender@example.com>"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Time" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView/FromRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "11:58 AM"
+
+[node name="To" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.35, 0.35, 1)
+text = "to me"
+
+[node name="BodyPanel" type="PanelContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"ListPanel"
+
+[node name="BodyMargin" type="MarginContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView/BodyPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="BodyBox" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView/BodyPanel/BodyMargin"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Body" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView/BodyPanel/BodyMargin/BodyBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Body"
+autowrap_mode = 3
+
+[node name="LinkBox" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView/BodyPanel/BodyMargin/BodyBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LinkPrompt" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView/BodyPanel/BodyMargin/BodyBox/LinkBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Click here:"
+horizontal_alignment = 1
+
+[node name="LinkButton" type="LinkButton" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailView/BodyPanel/BodyMargin/BodyBox/LinkBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 24
+text = "https://example.com/"
+
+[node name="StatusBar" type="HBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="StatusCell" type="PanelContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/StatusBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"StatusPanel"
+
+[node name="StatusText" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/StatusBar/StatusCell"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Ready"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="BeatCell" type="PanelContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/StatusBar"]
+layout_mode = 2
+tooltip_text = "Beat"
+theme_type_variation = &"StatusPanel"
+
+[node name="BeatLight" type="ColorRect" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/StatusBar/BeatCell"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(10, 10)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0, 0.25, 0, 1)
+
+[node name="TimeCell" type="PanelContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/StatusBar"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+theme_type_variation = &"StatusPanel"
+
+[node name="TimeLeft" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/StatusBar/TimeCell"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "3:10 left"
+horizontal_alignment = 2
+
+[node name="Blocker" type="Control" parent="Stage/Desktop"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ResultWindow" parent="Stage/Desktop" instance=ExtResource("window")]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 0
+title = "Mail"
+dialog = true
+
+[node name="ResultBox" type="VBoxContainer" parent="Stage/Desktop/ResultWindow/Layout/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ResultTitle" type="Label" parent="Stage/Desktop/ResultWindow/Layout/Content/ResultBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Inbox cleared!"
+
+[node name="ResultMessage" type="Label" parent="Stage/Desktop/ResultWindow/Layout/Content/ResultBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Results"
+
+[node name="Buttons" type="HBoxContainer" parent="Stage/Desktop/ResultWindow/Layout/Content/ResultBox"]
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_constants/separation = 6
+
+[node name="RetryButton" type="Button" parent="Stage/Desktop/ResultWindow/Layout/Content/ResultBox/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 24)
+layout_mode = 2
+text = "Retry"
+
+[node name="HomeButton" type="Button" parent="Stage/Desktop/ResultWindow/Layout/Content/ResultBox/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 24)
+layout_mode = 2
+text = "Main Menu"
+
+[node name="LifeBar" parent="Stage" instance=ExtResource("life_bar")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 144.0
+offset_bottom = 28.0
+
+[node name="Conductor" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("music")
+volume_db = -4.0
+script = ExtResource("conductor")
+bpm = 136.0
+first_beat_offset = 0.395
+
+[node name="NewMailSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("new_mail")
+volume_db = -6.0
+
+[node name="FeedbackOverlay" parent="." instance=ExtResource("feedback")]
+unique_name_in_owner = true
+layout_mode = 1
