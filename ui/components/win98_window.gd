@@ -84,7 +84,7 @@ func _update_content_margin() -> void:
 		%Content.add_theme_constant_override("margin_" + side, content_margin)
 
 func _update_caption_buttons() -> void:
-	for button in [%MinimizeButton, %MaximizeButton, %Gap]:
+	for button in [%MinimizeButton, %MinimizeGap, %MaximizeButton, %Gap]:
 		button.visible = not dialog
 
 func _on_title_bar_input(event: InputEvent) -> void:

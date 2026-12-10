@@ -5,13 +5,13 @@ extends RefCounted
 ##
 ## a safe link is the template's real domain with https://.
 ## a dangerous link changes that domain in one way a phisher would: http:// instead of https://,
-## a number for a letter (paypa1), a misspelling, the real name hidden inside a fake domain, or a fake look-alike name.
+## a number for a letter (megab4nk), a misspelling, the real name followed by someone else's domain,
+## or the wrong ending (.co instead of .com).
 
 enum LinkKind { NONE, SAFE, DANGEROUS }
 
 const NUMBERS_FOR_LETTERS := {"o": "0", "l": "1", "i": "1", "e": "3", "a": "4", "s": "5", "b": "8"}
 const FAKE_HOSTS := ["secure-login.net", "account-verify.com", "help-center.info", "auth-check.co"]
-const FAKE_SUFFIXES := ["-secure", "-login", "-support", "-verify"]
 const FAKE_ENDINGS := [".co", ".cm", ".net", ".info"]
 
 ## templates: an Array of Dictionaries from the level's JSON file.
@@ -69,12 +69,9 @@ static func make_dangerous(domain: String, path: String, rng: RandomNumberGenera
 			return "https://" + _misspell(name, rng) + ending + path
 		3: # the real name inside someone else's domain
 			return "https://" + domain + "." + FAKE_HOSTS[rng.randi_range(0, FAKE_HOSTS.size() - 1)] + path
-		4: # a look-alike name or the wrong ending
-			if rng.randf() < 0.5:
-				return "https://" + name + FAKE_SUFFIXES[rng.randi_range(0, FAKE_SUFFIXES.size() - 1)] + ending + path
-			var fake_ending: String = FAKE_ENDINGS[rng.randi_range(0, FAKE_ENDINGS.size() - 1)]
-			if fake_ending != ending:
-				return "https://" + name + fake_ending + path
+		4: # the wrong ending
+			var endings := FAKE_ENDINGS.filter(func(e): return e != ending)
+			return "https://" + name + endings[rng.randi_range(0, endings.size() - 1)] + path
 	return "http://" + domain + path
 
 ## swaps two letters, doubles one, or drops one. never returns the name unchanged.

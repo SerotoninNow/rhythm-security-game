@@ -46,6 +46,12 @@ theme_type_variation = &"CaptionButton"
 icon = ExtResource("glyph_minimize")
 icon_alignment = 1
 
+[node name="MinimizeGap" type="Control" parent="Layout/TitleBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+mouse_filter = 2
+
 [node name="MaximizeButton" type="Button" parent="Layout/TitleBar/Row"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(16, 14)
@@ -59,7 +65,7 @@ icon_alignment = 1
 
 [node name="Gap" type="Control" parent="Layout/TitleBar/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(2, 0)
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 mouse_filter = 2
 

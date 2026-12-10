@@ -1,6 +1,6 @@
 extends Node
-## things that last for the whole game: the player's random seed and the volume.
-## both are saved to user://settings.cfg, so they're the same every time the game starts.
+## things that last for the whole game: the player's random seed, the volume and the Slow/Fast choice.
+## all are saved to user://settings.cfg, so they're the same every time the game starts.
 ## the seed makes every level's random content (emails, links...) the same on every replay.
 
 const SAVE_PATH := "user://settings.cfg"
@@ -14,6 +14,8 @@ var volume := DEFAULT_VOLUME: ## 0 to 1. setting it changes the Master bus right
 		AudioServer.set_bus_volume_db(bus, linear_to_db(volume))
 		AudioServer.set_bus_mute(bus, volume <= 0.0)
 
+var fast_mode := false ## Fast: twice as many emails, so less time to read each one.
+
 var _settings := ConfigFile.new()
 
 func _ready() -> void:
@@ -23,11 +25,16 @@ func _ready() -> void:
 	else:
 		new_seed()
 	volume = _settings.get_value("audio", "volume", DEFAULT_VOLUME)
+	fast_mode = _settings.get_value("play", "fast_mode", false)
 
 ## gives the player a new random seed, which changes the content of every level.
 func new_seed() -> void:
 	player_seed = randi()
 	_settings.set_value("player", "seed", player_seed)
+	_settings.save(SAVE_PATH)
+
+func save_fast_mode() -> void:
+	_settings.set_value("play", "fast_mode", fast_mode)
 	_settings.save(SAVE_PATH)
 
 func save_volume() -> void:

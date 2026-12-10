@@ -167,3 +167,46 @@ TRASH = """
 ................
 """
 from_art("icon_trash", TRASH, {"#": K, "w": W, "g": DG})
+
+# toggle switch, 40x20: a sunken track with a raised thumb. off = thumb left on grey, on = thumb right on green
+def toggle(name, on):
+    w, h = 40, 20
+    im = Image.new("RGBA", (w, h), G)
+    fill = (0, 160, 0, 255) if on else W
+    for x in range(w):
+        for y in range(h):
+            if x in (0,) or y in (0,):
+                c = DG
+            elif x == w - 1 or y == h - 1:
+                c = W
+            elif x == 1 or y == 1:
+                c = K
+            elif x == w - 2 or y == h - 2:
+                c = LG
+            else:
+                c = fill
+            im.putpixel((x, y), c)
+    x0 = 20 if on else 2
+    tw, th = 18, 16
+    for x in range(tw):
+        for y in range(th):
+            px, py = x0 + x, 2 + y
+            if x == tw - 1 or y == th - 1:
+                c = K
+            elif x == 0 or y == 0:
+                c = W
+            elif x == tw - 2 or y == th - 2:
+                c = DG
+            elif x == 1 or y == 1:
+                c = LG
+            else:
+                c = G
+            im.putpixel((px, py), c)
+    # grip lines on the thumb
+    for gx in (x0 + 6, x0 + 9, x0 + 12):
+        for gy in range(6, 14):
+            im.putpixel((gx, gy), DG)
+            im.putpixel((gx + 1, gy), W)
+    im.save(f"{out}/{name}.png")
+toggle("toggle_off", False)
+toggle("toggle_on", True)

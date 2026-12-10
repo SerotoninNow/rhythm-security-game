@@ -3,12 +3,13 @@ extends Control
 ## new emails land on the beat; how often depends on the song section (see song_map.json):
 ## one per bar in the drops, fewer in the calm parts, none in the breaks.
 ##
-## the rhythm for each email is: read, click, slide to the next one.
 ## every email has a link. the player either clicks it (good if safe, hurts if dangerous) or
 ## deletes the email with the button under the link or the Delete key (good if it was phishing,
-## no harm if it was safe). either way the next email slides in. when the player is caught up,
-## the next email slides in by itself the moment it arrives.
-## letting more than unread_limit emails pile up unread also hurts.
+## no harm if it was safe).
+## each email gets a beat-locked cycle: it slides in on a beat, 2 beats to read, 1 to click, and the next one
+## replaces it on its beat, clicked or not (an email left alone counts as missed). the "waiting for new mail"
+## screen only shows if the player clicks early and the next email is still more than a beat away.
+## in the inbox list view mail piles up instead, and more than unread_limit unread emails hurts.
 ## the emails come from the player's seed, so every replay has the same links in the same places.
 
 const HOME_SCENE := "res://scenes/menus/home_screen.tscn"
@@ -24,20 +25,22 @@ const LEVEL_KEY := "phishing"
 @export var shake_on_hurt := true
 @export var shake_strength := 6.0
 @export var link_pulse := 0.06 ## how much the link grows on each beat. 0 turns it off.
+@export var click_cue_sound := true ## a soft tick on each email's click beat.
 
-const INSTRUCTIONS := """New mail arrives on the beat. Every email has a link.
+const INSTRUCTIONS := """Mail arrives on the beat. Read the link while the READ bar fills, choose on CLICK!
+Safe link? Click it. Phishing? Delete it.
 
-Safe link? Click it.
-Phishing? Delete it.
-
-Watch out for misspelled names, numbers in place of letters (0 for o, 1 for l),
-http:// instead of https://, and real names hidden inside someone else's address.
-
-Don't let unread mail pile up! Press Start when you're ready."""
+A link is phishing if it has any of these:
+-  http:// instead of https://   (http://megabank.com)
+-  a number in place of a letter: 0 1 3 4 5 8 for o l/i e a s b   (megab4nk.com)
+-  a misspelled name: letters swapped, doubled or missing   (megbank.com)
+-  the real name, then someone else's address   (megabank.com.account-verify.com)
+-  the wrong ending   (megabank.co instead of megabank.com)"""
 
 const READ_COLOR := Color(0.35, 0.35, 0.35)
 const UNREAD_COLOR := Color(0, 0, 0)
 const HOVER_COLOR := Color(1, 1, 1)
+const SPEED_ON_COLOR := Color(0, 0, 0.502)
 const BEAT_LIGHT_ON := Color(0, 0.8, 0)
 const BEAT_LIGHT_OFF := Color(0, 0.25, 0)
 
@@ -47,14 +50,16 @@ const BEAT_LIGHT_OFF := Color(0, 0.25, 0)
 @onready var life_bar: LifeBar = %LifeBar
 @onready var feedback: FeedbackOverlay = %FeedbackOverlay
 @onready var link_button: LinkButton = %LinkButton
+@onready var beat_meter: BeatMeter = %BeatMeter
 
 var emails: Array[Dictionary] = [] ## every email in the level, in the order they arrive.
 var arrived := 0 ## how many of them are in the inbox so far.
 var current := -1 ## the open email. -1 is the inbox; arrived (one past the last) is "waiting for new mail".
 var level_beats := 0
-var stats := {"safe_opened": 0, "phish_deleted": 0, "phish_clicked": 0, "safe_deleted": 0}
+var stats := {"safe_opened": 0, "phish_deleted": 0, "phish_clicked": 0, "safe_deleted": 0, "missed": 0}
 
 var _arrival_beats := {} ## beat number -> true, for each beat a new email lands on.
+var _arrival_list: Array[int] = [] ## the same beats, in order: email i lands on _arrival_list[i].
 var _section_starts := {} ## beat number -> section, for status messages.
 var _rows: Array[Button] = []
 var _finished := false
@@ -62,19 +67,22 @@ var _shake_tween: Tween
 var _light_tween: Tween
 var _pulse_tween: Tween
 var _sliding := false
+var _queued_slide := -1 ## an email that arrived mid-slide, to slide to as soon as the slide ends.
 var _started := false
 
 func _ready() -> void:
-	_read_song_map()
-	var rng := GameState.rng_for(LEVEL_KEY)
-	emails = EmailGenerator.generate(templates.data.templates, _arrival_beats.size(), rng, link_chance, danger_chance)
-	_add_times(rng)
+	_build_schedule()
 
 	mail_window.set_maximized.call_deferred(true)
 	mail_window.close_requested.connect(_go_home)
 	%BackButton.pressed.connect(show_inbox)
 	%DeleteButton.pressed.connect(_delete_current)
 	%StartButton.pressed.connect(_start)
+	%SpeedToggle.button_pressed = GameState.fast_mode
+	%SpeedToggle.toggled.connect(_on_speed_toggled)
+	%SlowLabel.gui_input.connect(_on_speed_label_input.bind(false))
+	%FastLabel.gui_input.connect(_on_speed_label_input.bind(true))
+	_show_speed()
 	link_button.pressed.connect(_on_link_pressed)
 	life_bar.emptied.connect(_on_life_emptied)
 	%RetryButton.pressed.connect(get_tree().reload_current_scene)
@@ -92,6 +100,7 @@ func _start() -> void:
 		return
 	_started = true
 	%StartButton.hide()
+	%SpeedBox.hide()
 	_set_status("Get ready...")
 	var beat := conductor.seconds_per_beat()
 	for n in 3:
@@ -106,7 +115,40 @@ func _count(number: int) -> void:
 	feedback.show_count(str(number), conductor.seconds_per_beat())
 	%CountSound.play()
 
+## works out when each email lands (from the song map and the Slow/Fast choice) and makes the emails.
+func _build_schedule() -> void:
+	_arrival_beats.clear()
+	_arrival_list.clear()
+	_section_starts.clear()
+	_read_song_map()
+	var rng := GameState.rng_for(LEVEL_KEY)
+	emails = EmailGenerator.generate(templates.data.templates, _arrival_list.size(), rng, link_chance, danger_chance)
+	_add_times(rng)
+
+# --- Slow / Fast ---
+
+func _on_speed_toggled(fast: bool) -> void:
+	if _started:
+		return
+	GameState.fast_mode = fast
+	GameState.save_fast_mode()
+	_build_schedule()
+	_show_speed()
+
+## clicking the words "Slow" or "Fast" flips the switch too.
+func _on_speed_label_input(event: InputEvent, fast: bool) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		%SpeedToggle.button_pressed = fast
+
+func _show_speed() -> void:
+	var fast := GameState.fast_mode
+	%SlowLabel.add_theme_color_override("font_color", READ_COLOR if fast else SPEED_ON_COLOR)
+	%FastLabel.add_theme_color_override("font_color", SPEED_ON_COLOR if fast else READ_COLOR)
+	%SpeedHint.text = ("Fast: twice the mail. In the drops, 1 beat to read and 1 to click." if fast
+			else "Slow: in the drops, one email per bar with time to read it.")
+
 ## turns the song map's sections into the beats that emails arrive on.
+## Fast halves the gap between emails (never below 2 beats: 1 to read, 1 to click).
 func _read_song_map() -> void:
 	var map: Dictionary = song_map.data
 	conductor.bpm = map.bpm
@@ -119,11 +161,16 @@ func _read_song_map() -> void:
 		var end := (int(sections[s + 1].start_bar) - 1) * 4 if s + 1 < sections.size() else level_beats
 		_section_starts[start] = section
 		var every := int(section.get("beats_per_email", 0))
+		if GameState.fast_mode and every > 0:
+			every = maxi(2, every / 2)
 		if section.get("activity", "email") == "email" and every > 0:
 			for beat in range(start, end, every):
 				_arrival_beats[beat] = true
+				_arrival_list.append(beat)
 
 func _process(_delta: float) -> void:
+	if beat_meter.is_visible_in_tree():
+		beat_meter.set_position_beats(conductor.song_time / conductor.seconds_per_beat())
 	var seconds_left := maxf(0.0, conductor.time_until_beat(level_beats))
 	%TimeLeft.text = "%d:%02d left" % [int(seconds_left) / 60, int(seconds_left) % 60]
 
@@ -148,6 +195,8 @@ func _on_beat(number: int) -> void:
 		_set_status(_section_starts[number].status)
 	if _arrival_beats.has(number) and arrived < emails.size():
 		_deliver_next_email()
+	elif click_cue_sound and number == beat_meter.click_beat and beat_meter.is_visible_in_tree() and not beat_meter.done:
+		%CueSound.play()
 
 ## in case the song is shorter than the map says.
 func _on_song_finished() -> void:
@@ -176,7 +225,10 @@ func _deliver_next_email() -> void:
 	arrived += 1
 	_add_row(i)
 	%NewMailSound.play()
-	if %EmailClip.visible and current == i and not _sliding: # the player was waiting for this one
+	if %EmailClip.visible: # reading: the new email replaces whatever is open, on the beat
+		if current >= 0 and current < i and not emails[current].decided:
+			stats.missed += 1
+			_set_status("Too slow! That one got away.")
 		_slide_to(i)
 	else:
 		_set_status("New message from %s" % emails[i].sender)
@@ -278,7 +330,9 @@ func open_email(i: int) -> void:
 		%To.hide()
 		%LinkBox.hide()
 		%NavRow.hide()
+		%BeatMeter.hide()
 		%StartButton.visible = not _started
+		%SpeedBox.visible = not _started
 		if arrived == 0:
 			%Subject.text = "How to play"
 			%Body.text = INSTRUCTIONS
@@ -297,13 +351,23 @@ func open_email(i: int) -> void:
 		%Time.text = email.time
 		%To.show()
 		%NavRow.show()
+		%BeatMeter.show()
+		_set_meter_window(email)
 		%StartButton.hide()
+		%SpeedBox.hide()
 		%Body.text = email.body
 		%LinkBox.visible = email.kind != EmailGenerator.LinkKind.NONE
 		%LinkPrompt.text = email.link_prompt
 		link_button.text = email.link
 		link_button.disabled = email.decided
 	_update_buttons()
+
+## the meter covers the beats from the latest arrival to the next one; the beat before the next is the click beat.
+func _set_meter_window(email: Dictionary) -> void:
+	var start := _arrival_list[arrived - 1]
+	var end := _arrival_list[arrived] if arrived < emails.size() else mini(start + 4, level_beats)
+	beat_meter.set_window(start, end - 1, end)
+	beat_meter.done = email.decided
 
 ## the next email still in the inbox after i, in the order they arrived (or arrived if none yet).
 func _next_index(i: int) -> int:
@@ -312,22 +376,39 @@ func _next_index(i: int) -> int:
 			return j
 	return arrived
 
-## the old email slides out to the left and email i slides in from the right, in half a beat.
+## the old email slides out to the left and email i slides in from the right, in under a third of a beat.
 func _slide_to(i: int) -> void:
+	if _sliding:
+		_queued_slide = i
+		return
 	_sliding = true
 	var view: Control = %EmailView
 	var width: float = %EmailClip.size.x
-	var half := conductor.seconds_per_beat() * 0.25
+	var half := conductor.seconds_per_beat() * 0.15
 	var tween := create_tween()
 	tween.tween_property(view, "position:x", -width, half).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func():
 		open_email(i)
 		view.position.x = width)
 	tween.tween_property(view, "position:x", 0.0, half).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_callback(func(): _sliding = false)
+	tween.tween_callback(func():
+		_sliding = false
+		if _queued_slide >= 0:
+			var next := _queued_slide
+			_queued_slide = -1
+			_slide_to(next))
+
+## after a choice: catch up on older mail first; otherwise stay on this email if the next one lands
+## within a beat (it'll replace this one on its beat), or show "waiting" if the player was early.
+func _after_choice() -> void:
+	var next := _next_index(current)
+	if next < arrived:
+		_slide_to(next)
+	elif arrived >= emails.size() or conductor.time_until_beat(_arrival_list[arrived]) > conductor.seconds_per_beat() * 1.1:
+		_slide_to(arrived)
 
 func _update_buttons() -> void:
-	%DeleteButton.disabled = current < 0 or current >= arrived
+	%DeleteButton.disabled = current < 0 or current >= arrived or emails[current].decided
 	if current < 0:
 		%Counter.text = "%d messages, %d unread" % [_in_inbox_count(), _unread_count()]
 	else:
@@ -351,25 +432,30 @@ func _on_link_pressed() -> void:
 		stats.phish_clicked += 1
 		_set_status("That link was a trap!")
 		_hurt()
-	_slide_to(_next_index(current))
+	beat_meter.done = true
+	_update_buttons()
+	_after_choice()
 
-## deleting phishing is a catch; deleting a safe email does no harm. then on to the next one.
+## deleting phishing is a catch; deleting a safe email does no harm.
 func _delete_current() -> void:
 	if _finished or _sliding or current < 0 or current >= arrived:
 		return
 	var email := emails[current]
-	if not email.decided:
-		email.decided = true
-		if email.kind == EmailGenerator.LinkKind.DANGEROUS:
-			stats.phish_deleted += 1
-			feedback.show_good()
-			_set_status("Phish caught!")
-		else:
-			stats.safe_deleted += 1
-			_set_status("That one was safe, but no harm done.")
+	if email.decided:
+		return
+	email.decided = true
+	if email.kind == EmailGenerator.LinkKind.DANGEROUS:
+		stats.phish_deleted += 1
+		feedback.show_good()
+		_set_status("Phish caught!")
+	else:
+		stats.safe_deleted += 1
+		_set_status("That one was safe, but no harm done.")
 	email.deleted = true
 	_rows[current].hide()
-	_slide_to(_next_index(current))
+	beat_meter.done = true
+	_update_buttons()
+	_after_choice()
 
 func _hurt() -> void:
 	feedback.show_hurt()
@@ -405,8 +491,8 @@ func _finish(won: bool) -> void:
 		%ResultTitle.text = "You survived the inbox!"
 	else:
 		%ResultTitle.text = "Computer compromised!"
-	%ResultMessage.text = "Safe links opened: %d\nPhishing emails deleted: %d\nDangerous links clicked: %d\nSafe emails deleted: %d" % [
-		stats.safe_opened, stats.phish_deleted, stats.phish_clicked, stats.safe_deleted]
+	%ResultMessage.text = "Safe links opened: %d\nPhishing emails deleted: %d\nDangerous links clicked: %d\nSafe emails deleted: %d\nMissed: %d" % [
+		stats.safe_opened, stats.phish_deleted, stats.phish_clicked, stats.safe_deleted, stats.missed]
 	if not won:
 		%ResultMessage.text += "\n\nCheck the spelling, the numbers and the https://\nbefore you click."
 	%Blocker.show()

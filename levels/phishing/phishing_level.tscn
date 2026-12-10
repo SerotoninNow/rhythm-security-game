@@ -8,7 +8,12 @@
 [ext_resource type="AudioStream" path="res://audio/music/ninajirachi_f_my_computer.ogg" id="music"]
 [ext_resource type="AudioStream" path="res://audio/sfx/new_mail.wav" id="new_mail"]
 [ext_resource type="AudioStream" path="res://audio/sfx/count_tick.wav" id="count_tick"]
+[ext_resource type="Script" path="res://ui/components/beat_meter.gd" id="beat_meter"]
+[ext_resource type="Texture2D" path="res://ui/textures/toggle_off.png" id="toggle_off"]
+[ext_resource type="Texture2D" path="res://ui/textures/toggle_on.png" id="toggle_on"]
 [ext_resource type="Texture2D" path="res://ui/textures/icon_trash.png" id="icon_trash"]
+
+[sub_resource type="StyleBoxEmpty" id="toggle_empty"]
 
 [node name="PhishingLevel" type="Control"]
 layout_mode = 3
@@ -197,6 +202,14 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 24
 text = "https://example.com/"
 
+[node name="BeatMeter" type="Control" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 22)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("beat_meter")
+
 [node name="NavRow" type="HBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -213,6 +226,62 @@ text = "Delete"
 icon = ExtResource("icon_trash")
 expand_icon = false
 
+
+[node name="SpeedBox" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SpeedRow" type="HBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/SpeedBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 8
+
+[node name="SpeedLabel" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/SpeedBox/SpeedRow"]
+layout_mode = 2
+text = "Speed:"
+vertical_alignment = 1
+
+[node name="SlowLabel" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/SpeedBox/SpeedRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 2
+text = "Slow"
+vertical_alignment = 1
+
+[node name="SpeedToggle" type="CheckButton" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/SpeedBox/SpeedRow"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Slow or Fast"
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_icons/checked = ExtResource("toggle_on")
+theme_override_icons/unchecked = ExtResource("toggle_off")
+theme_override_icons/checked_disabled = ExtResource("toggle_on")
+theme_override_icons/unchecked_disabled = ExtResource("toggle_off")
+theme_override_icons/checked_mirrored = ExtResource("toggle_on")
+theme_override_icons/unchecked_mirrored = ExtResource("toggle_off")
+theme_override_styles/normal = SubResource("toggle_empty")
+theme_override_styles/hover = SubResource("toggle_empty")
+theme_override_styles/pressed = SubResource("toggle_empty")
+theme_override_styles/hover_pressed = SubResource("toggle_empty")
+theme_override_styles/focus = SubResource("toggle_empty")
+
+[node name="FastLabel" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/SpeedBox/SpeedRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 2
+text = "Fast"
+vertical_alignment = 1
+
+[node name="SpeedHint" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/SpeedBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.35, 0.35, 1)
+text = "Slow: 2 beats to read each link."
+horizontal_alignment = 1
 
 [node name="StartButton" type="Button" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox"]
 unique_name_in_owner = true
@@ -336,6 +405,11 @@ volume_db = -6.0
 unique_name_in_owner = true
 stream = ExtResource("count_tick")
 volume_db = -4.0
+
+[node name="CueSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("count_tick")
+volume_db = -14.0
 
 [node name="FeedbackOverlay" parent="." instance=ExtResource("feedback")]
 unique_name_in_owner = true
