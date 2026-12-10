@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://ui/components/life_bar.gd" id="script"]
 
 [node name="LifeBar" type="PanelContainer"]
-offset_right = 140.0
+offset_right = 176.0
 offset_bottom = 24.0
 mouse_filter = 2
 script = ExtResource("script")

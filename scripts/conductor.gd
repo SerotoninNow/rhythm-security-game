@@ -19,7 +19,8 @@ var _last_position := 0.0
 func seconds_per_beat() -> float:
 	return 60.0 / bpm
 
-func start() -> void:
+## from_seconds: where in the audio file to start (0 = the beginning).
+func start(from_seconds := 0.0) -> void:
 	if stream is AudioStreamWAV:
 		var wav := stream as AudioStreamWAV
 		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD if loop else AudioStreamWAV.LOOP_DISABLED
@@ -28,9 +29,10 @@ func start() -> void:
 	elif "loop" in stream:
 		stream.loop = loop
 	_loops = 0
-	_last_position = 0.0
-	current_beat = -1
-	play()
+	_last_position = from_seconds
+	# the first beat emitted is the one playback starts on
+	current_beat = floori((from_seconds - first_beat_offset) / seconds_per_beat() + 0.001) - 1
+	play(from_seconds)
 
 ## the time left until a beat, in seconds.
 func time_until_beat(number: int) -> float:

@@ -3,6 +3,12 @@
 	"bpm": 136.0,
 	"first_beat_offset": 0.395,
 	"length_bars": 108,
+	"_parts_help": "The song split into levels, by bar (end_bar included). Levels 1-3 each play one part; level 4 plays the whole song. Same bars in Slow and Fast.",
+	"parts": [
+		{ "name": "Part 1: Warm-up", "start_bar": 1, "end_bar": 24 },
+		{ "name": "Part 2: The first wave", "start_bar": 25, "end_bar": 64 },
+		{ "name": "Part 3: Overload", "start_bar": 65, "end_bar": 108 }
+	],
 	"sections": [
 		{ "name": "Intro", "start_bar": 1, "activity": "email", "beats_per_email": 8, "status": "Here we go!" },
 		{ "name": "Verse", "start_bar": 9, "activity": "email", "beats_per_email": 8 },

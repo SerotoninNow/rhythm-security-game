@@ -1,11 +1,14 @@
 extends Control
-## level 1: phishing. a Windows 98 mail client, played to the song.
+## the phishing levels: a Windows 98 mail client, played to the song.
+## levels 1-3 each play one part of the song (song_map.json "parts"); level 4 (part = -1) plays all of it.
+## every level deals its emails from the same full-song list, so a part has the same links as that stretch
+## of the full song.
 ## new emails land on the beat; how often depends on the song section (see song_map.json):
 ## one per bar in the drops, fewer in the calm parts, none in the breaks.
 ##
 ## every email has a link. the player either clicks it (good if safe, hurts if dangerous) or
 ## deletes the email with the button under the link or the Delete key (good if it was phishing,
-## no harm if it was safe).
+## hurts if it was safe).
 ## each email gets a beat-locked cycle: it slides in on a beat, 2 beats to read, 1 to click, and the next one
 ## replaces it on its beat, clicked or not (an email left alone counts as missed). the "waiting for new mail"
 ## screen only shows if the player clicks early and the next email is still more than a beat away.
@@ -14,9 +17,11 @@ extends Control
 
 const HOME_SCENE := "res://scenes/menus/home_screen.tscn"
 const LEVEL_KEY := "phishing"
+const LEVEL_PATH := "res://levels/phishing/level_%d.tscn" ## levels 1-3 are parts 0-2, level 4 is the whole song.
 
 @export var templates: JSON = preload("res://levels/phishing/emails.json")
 @export var song_map: JSON = preload("res://levels/phishing/song_map.json")
+@export var part := 0 ## which part of the song to play (0, 1, 2 from song_map.json), or -1 for the whole song (level 4).
 @export_group("Difficulty")
 @export_range(0.0, 1.0) var link_chance := 1.0 ## how often an email has a link.
 @export_range(0.0, 1.0) var danger_chance := 0.5 ## how often a link is dangerous.
@@ -28,7 +33,7 @@ const LEVEL_KEY := "phishing"
 @export var click_cue_sound := true ## a soft tick on each email's click beat.
 
 const INSTRUCTIONS := """Mail arrives on the beat. Read the link while the READ bar fills, choose on CLICK!
-Safe link? Click it. Phishing? Delete it.
+Safe link? Click it. Phishing? Delete it. Getting either wrong costs health.
 
 A link is phishing if it has any of these:
 -  http:// instead of https://   (http://megabank.com)
@@ -55,7 +60,9 @@ const BEAT_LIGHT_OFF := Color(0, 0.25, 0)
 var emails: Array[Dictionary] = [] ## every email in the level, in the order they arrive.
 var arrived := 0 ## how many of them are in the inbox so far.
 var current := -1 ## the open email. -1 is the inbox; arrived (one past the last) is "waiting for new mail".
-var level_beats := 0
+var level_beats := 0 ## the level ends on this beat.
+var start_beat := 0 ## the level's first beat. parts after the first start the music a bar earlier, for the count-in.
+var part_name := "The whole song"
 var stats := {"safe_opened": 0, "phish_deleted": 0, "phish_clicked": 0, "safe_deleted": 0, "missed": 0}
 
 var _arrival_beats := {} ## beat number -> true, for each beat a new email lands on.
@@ -74,6 +81,7 @@ func _ready() -> void:
 	_build_schedule()
 
 	mail_window.set_maximized.call_deferred(true)
+	mail_window.title = "Level %d - Inbox - Mail" % level_number()
 	mail_window.close_requested.connect(get_tree().quit) # it's the game's window frame, so close quits
 	%BackButton.pressed.connect(show_inbox)
 	%DeleteButton.pressed.connect(_delete_current)
@@ -87,14 +95,16 @@ func _ready() -> void:
 	life_bar.emptied.connect(_on_life_emptied)
 	%RetryButton.pressed.connect(get_tree().reload_current_scene)
 	%HomeButton.pressed.connect(_go_home)
+	%NextButton.pressed.connect(_next_level)
 	%ResultWindow.close_requested.connect(_go_home)
 	conductor.beat.connect(_on_beat)
 	conductor.finished.connect(_on_song_finished)
 	open_email(0) # nothing has arrived yet, so this shows the instructions and the Start button
-	_set_status("Press Start when you're ready.")
+	_set_status("%s. Press Start when you're ready." % part_name)
 	%StartButton.grab_focus()
 
-## counts in 1, 2, 3 on the song's tempo, then starts the song so its first beat lands where "4" would be.
+## counts in 1, 2, 3 on the song's tempo, then the level's first beat lands where "4" would be.
+## the first part counts in over silence; later parts start the music a bar early and count in over it.
 func _start() -> void:
 	if _started:
 		return
@@ -103,6 +113,9 @@ func _start() -> void:
 	%SpeedBox.hide()
 	_set_status("Get ready...")
 	var beat := conductor.seconds_per_beat()
+	if start_beat >= 4:
+		conductor.start((start_beat - 4) * beat + conductor.first_beat_offset) # counted in by _on_beat
+		return
 	for n in 3:
 		get_tree().create_timer(n * beat).timeout.connect(_count.bind(n + 1))
 	var song_start := 3 * beat - conductor.first_beat_offset
@@ -124,6 +137,18 @@ func _build_schedule() -> void:
 	var rng := GameState.rng_for(LEVEL_KEY)
 	emails = EmailGenerator.generate(templates.data.templates, _arrival_list.size(), rng, link_chance, danger_chance)
 	_add_times(rng)
+	# keep only this part's emails
+	var kept: Array[Dictionary] = []
+	var beats: Array[int] = []
+	for i in _arrival_list.size():
+		if _arrival_list[i] >= start_beat and _arrival_list[i] < level_beats:
+			kept.append(emails[i])
+			beats.append(_arrival_list[i])
+	emails = kept
+	_arrival_list = beats
+	_arrival_beats.clear()
+	for b in beats:
+		_arrival_beats[b] = true
 
 # --- Slow / Fast ---
 
@@ -153,12 +178,20 @@ func _read_song_map() -> void:
 	var map: Dictionary = song_map.data
 	conductor.bpm = map.bpm
 	conductor.first_beat_offset = map.first_beat_offset
-	level_beats = int(map.length_bars) * 4
+	var song_beats := int(map.length_bars) * 4
+	start_beat = 0
+	level_beats = song_beats
+	part_name = "The whole song"
+	if part >= 0 and part < map.parts.size():
+		var p: Dictionary = map.parts[part]
+		start_beat = (int(p.start_bar) - 1) * 4
+		level_beats = int(p.end_bar) * 4
+		part_name = p.name
 	var sections: Array = map.sections
 	for s in sections.size():
 		var section: Dictionary = sections[s]
 		var start := (int(section.start_bar) - 1) * 4
-		var end := (int(sections[s + 1].start_bar) - 1) * 4 if s + 1 < sections.size() else level_beats
+		var end := (int(sections[s + 1].start_bar) - 1) * 4 if s + 1 < sections.size() else song_beats
 		_section_starts[start] = section
 		var every := int(section.get("beats_per_email", 0))
 		if GameState.fast_mode and every > 0:
@@ -171,7 +204,12 @@ func _read_song_map() -> void:
 func _process(_delta: float) -> void:
 	if beat_meter.is_visible_in_tree():
 		beat_meter.set_position_beats(conductor.song_time / conductor.seconds_per_beat())
-	var seconds_left := maxf(0.0, conductor.time_until_beat(level_beats))
+	if _finished: # keep the last time shown
+		return
+	var level_length := (level_beats - start_beat) * conductor.seconds_per_beat()
+	var seconds_left := clampf(conductor.time_until_beat(level_beats), 0.0, level_length) # the count-in doesn't add time
+	if not conductor.playing:
+		seconds_left = level_length
 	%TimeLeft.text = "%d:%02d left" % [int(seconds_left) / 60, int(seconds_left) % 60]
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -188,6 +226,11 @@ func _on_beat(number: int) -> void:
 		return
 	_flash_beat_light(number % 4 == 0)
 	_pulse_link(number % 4 == 0)
+	if number < start_beat: # the lead-in bar before a later part: count 1, 2, 3
+		if number >= start_beat - 3:
+			_count(number - start_beat + 4)
+			_set_status("Get ready...")
+		return
 	if number >= level_beats:
 		_finish(true)
 		return
@@ -436,7 +479,7 @@ func _on_link_pressed() -> void:
 	_update_buttons()
 	_after_choice()
 
-## deleting phishing is a catch; deleting a safe email does no harm.
+## deleting phishing is a catch; deleting a safe email costs health (you threw away real mail).
 func _delete_current() -> void:
 	if _finished or _sliding or current < 0 or current >= arrived:
 		return
@@ -450,7 +493,8 @@ func _delete_current() -> void:
 		_set_status("Phish caught!")
 	else:
 		stats.safe_deleted += 1
-		_set_status("That one was safe, but no harm done.")
+		_hurt()
+		_set_status("That one was safe! You deleted real mail.")
 	email.deleted = true
 	_rows[current].hide()
 	beat_meter.done = true
@@ -486,7 +530,12 @@ func _on_life_emptied() -> void:
 
 func _finish(won: bool) -> void:
 	_finished = true
-	conductor.stop()
+	if won and conductor.playing: # a part ends mid-song: fade the music out
+		var fade := create_tween()
+		fade.tween_property(conductor, "volume_db", -60.0, 2.0)
+		fade.tween_callback(conductor.stop)
+	else:
+		conductor.stop()
 	if won:
 		%ResultTitle.text = "You survived the inbox!"
 	else:
@@ -495,10 +544,28 @@ func _finish(won: bool) -> void:
 		stats.safe_opened, stats.phish_deleted, stats.phish_clicked, stats.safe_deleted, stats.missed]
 	if not won:
 		%ResultMessage.text += "\n\nCheck the spelling, the numbers and the https://\nbefore you click."
+	%NextButton.visible = won and _next_level_path() != ""
 	%Blocker.show()
 	%ResultWindow.show()
 	%ResultWindow.center()
-	%RetryButton.grab_focus()
+	if %NextButton.visible:
+		%NextButton.grab_focus()
+	else:
+		%RetryButton.grab_focus()
+
+## 1-3 for the song's parts, 4 for the whole song.
+func level_number() -> int:
+	return part + 1 if part >= 0 else 4
+
+## the level after this one, or "" after the whole song (the last level).
+func _next_level_path() -> String:
+	if part < 0:
+		return ""
+	var path := LEVEL_PATH % (level_number() + 1)
+	return path if ResourceLoader.exists(path) else ""
+
+func _next_level() -> void:
+	get_tree().change_scene_to_file(_next_level_path())
 
 func _go_home() -> void:
 	get_tree().change_scene_to_file(HOME_SCENE)

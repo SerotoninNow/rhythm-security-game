@@ -3,7 +3,10 @@
 [ext_resource type="Script" path="res://scenes/menus/home_screen.gd" id="script"]
 [ext_resource type="PackedScene" path="res://ui/components/win98_window.tscn" id="window"]
 [ext_resource type="PackedScene" path="res://ui/components/volume_control.tscn" id="volume"]
-[ext_resource type="PackedScene" path="res://levels/phishing/phishing_level.tscn" id="level_1"]
+[ext_resource type="PackedScene" path="res://levels/phishing/level_1.tscn" id="level_1"]
+[ext_resource type="PackedScene" path="res://levels/phishing/level_2.tscn" id="level_2"]
+[ext_resource type="PackedScene" path="res://levels/phishing/level_3.tscn" id="level_3"]
+[ext_resource type="PackedScene" path="res://levels/phishing/level_4.tscn" id="level_4"]
 
 [node name="HomeScreen" type="Control"]
 layout_mode = 3
@@ -13,7 +16,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("script")
-levels = Array[PackedScene]([ExtResource("level_1")])
+levels = Array[PackedScene]([ExtResource("level_1"), ExtResource("level_2"), ExtResource("level_3"), ExtResource("level_4")])
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -134,12 +137,22 @@ theme_override_constants/separation = 6
 [node name="Level1Button" type="Button" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu/LevelList"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-text = "Level 1"
+text = "Level 1: Warm-up"
 
 [node name="Level2Button" type="Button" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu/LevelList"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-text = "Level 2"
+text = "Level 2: The first wave"
+
+[node name="Level3Button" type="Button" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu/LevelList"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "Level 3: Overload"
+
+[node name="Level4Button" type="Button" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu/LevelList"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "Level 4: The whole song"
 
 [node name="Footer" type="HBoxContainer" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu"]
 layout_mode = 2

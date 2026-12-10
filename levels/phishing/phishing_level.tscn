@@ -71,7 +71,7 @@ theme_override_constants/separation = 4
 
 [node name="LifeBar" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/Toolbar" instance=ExtResource("life_bar")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(140, 24)
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 
 [node name="LifeGap" type="Control" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/Toolbar"]
@@ -189,50 +189,6 @@ layout_mode = 2
 text = "Body"
 autowrap_mode = 3
 
-[node name="LinkBox" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="LinkPrompt" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/LinkBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Click here:"
-horizontal_alignment = 1
-
-[node name="LinkButton" type="LinkButton" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/LinkBox"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 4
-focus_mode = 0
-theme_override_font_sizes/font_size = 24
-text = "https://example.com/"
-
-[node name="BeatMeter" type="Control" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 22)
-layout_mode = 2
-size_flags_horizontal = 4
-mouse_filter = 2
-script = ExtResource("beat_meter")
-
-[node name="NavRow" type="HBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/separation = 8
-
-[node name="DeleteButton" type="Button" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/NavRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(104, 32)
-layout_mode = 2
-tooltip_text = "Delete this email (Delete key)"
-focus_mode = 0
-text = "Delete"
-icon = ExtResource("icon_trash")
-expand_icon = false
-
-
 [node name="SpeedBox" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -296,6 +252,61 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 24
 text = "Start"
+
+[node name="LinkCenter" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="LinkOffset" type="Control" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/LinkCenter"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LinkBox" type="VBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/LinkCenter"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LinkPrompt" type="Label" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/LinkCenter/LinkBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Click here:"
+horizontal_alignment = 1
+
+[node name="LinkButton" type="LinkButton" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/LinkCenter/LinkBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 24
+text = "https://example.com/"
+
+[node name="BeatMeter" type="Control" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/LinkCenter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 22)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("beat_meter")
+
+[node name="NavRow" type="HBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/LinkCenter"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 8
+
+[node name="DeleteButton" type="Button" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/LinkCenter/NavRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 32)
+layout_mode = 2
+tooltip_text = "Delete this email (Delete key)"
+focus_mode = 0
+text = "Delete"
+icon = ExtResource("icon_trash")
+expand_icon = false
+
 
 [node name="StatusBar" type="HBoxContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail"]
 layout_mode = 2
@@ -375,6 +386,13 @@ text = "Results"
 layout_mode = 2
 size_flags_horizontal = 8
 theme_override_constants/separation = 6
+
+[node name="NextButton" type="Button" parent="Stage/Desktop/ResultWindow/Layout/Content/ResultBox/Buttons"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(90, 24)
+layout_mode = 2
+text = "Next Level"
 
 [node name="RetryButton" type="Button" parent="Stage/Desktop/ResultWindow/Layout/Content/ResultBox/Buttons"]
 unique_name_in_owner = true

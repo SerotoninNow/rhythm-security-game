@@ -5,13 +5,13 @@ extends PanelContainer
 
 signal emptied
 
-@export var max_life := 7
+@export var max_life := 10
 
 const FULL := Color(0, 0, 0.502)
 const HURT := Color(1, 0, 0)
 const EMPTY := Color(1, 1, 1, 0)
 
-var life := 7
+var life := 10
 var _blocks: Array[ColorRect] = []
 
 func _ready() -> void:
