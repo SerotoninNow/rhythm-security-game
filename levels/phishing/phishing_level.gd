@@ -1,6 +1,7 @@
 extends Control
 ## the phishing levels: a Windows 98 mail client, played to the song.
-## levels 1-3 each play one part of the song (song_map.json "parts"); level 4 (part = -1) plays all of it.
+## levels 1-3 each play one part of the song (its song map's "parts"); level 4 (part = -1) plays all of it.
+## the song is the one chosen on the main menu (GameState.song); each has its own song map.
 ## every level deals its emails from the same full-song list, so a part has the same links as that stretch
 ## of the full song.
 ## new emails land on the beat; how often depends on the song section (see song_map.json):
@@ -23,7 +24,6 @@ const LEVEL_KEY := "phishing"
 const LEVEL_PATH := "res://levels/phishing/level_%d.tscn" ## levels 1-3 are parts 0-2, level 4 is the whole song.
 
 @export var templates: JSON = preload("res://levels/phishing/emails.json")
-@export var song_map: JSON = preload("res://levels/phishing/song_map.json")
 @export var popup_data: JSON = preload("res://levels/popups/popups.json")
 @export var download_data: JSON = preload("res://levels/downloads/downloads.json")
 @export var part := 0 ## which part of the song to play (0, 1, 2 from song_map.json), or -1 for the whole song (level 4).
@@ -269,7 +269,13 @@ func _show_immortal() -> void:
 	life_bar.visible = not on
 	%LifeGap.visible = not on
 
+## the best score for this level, song and speed, beside the points counter.
+func _show_high_score() -> void:
+	var best := GameState.high_score(level_number())
+	%HighScoreLabel.text = "Best: %d" % best if best > 0 else ""
+
 func _show_speed() -> void:
+	_show_high_score()
 	var fast := GameState.fast_mode
 	%SlowLabel.add_theme_color_override("font_color", READ_COLOR if fast else SPEED_ON_COLOR)
 	%FastLabel.add_theme_color_override("font_color", SPEED_ON_COLOR if fast else READ_COLOR)
@@ -279,7 +285,10 @@ func _show_speed() -> void:
 ## turns the song map's sections into the beats that emails arrive on.
 ## Fast halves the gap between emails (never below 2 beats: 1 to read, 1 to click).
 func _read_song_map() -> void:
-	var map: Dictionary = song_map.data
+	var map: Dictionary = GameState.song_map() # the song chosen on the main menu
+	var music := load(map.music) as AudioStream
+	if conductor.stream != music:
+		conductor.stream = music
 	conductor.bpm = map.bpm
 	conductor.first_beat_offset = map.first_beat_offset
 	var song_beats := int(map.length_bars) * 4
@@ -785,7 +794,13 @@ func _finish(won: bool) -> void:
 			%ResultTitle.text = "You survived the inbox!"
 	else:
 		%ResultTitle.text = "Computer compromised!"
-	var lines: Array[String] = ["Score: %d pts%s" % [score, "  (Immortality on)" if GameState.immortal else ""]]
+	var lines: Array[String] = ["Score: %d pts" % score]
+	if GameState.immortal:
+		lines[0] += "  (Immortality on: high scores off)"
+	elif GameState.submit_score(level_number(), score):
+		lines[0] += "  New high score!"
+	else:
+		lines[0] += "  (best: %d)" % GameState.high_score(level_number())
 	if not emails.is_empty():
 		lines.append("Safe links opened: %d\nPhishing emails deleted: %d\nDangerous links clicked: %d\nSafe emails deleted: %d\nMissed emails: %d" % [
 			stats.safe_opened, stats.phish_deleted, stats.phish_clicked, stats.safe_deleted, stats.missed])

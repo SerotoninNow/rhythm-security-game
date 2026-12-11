@@ -6,6 +6,9 @@ extends Control
 
 @export var levels: Array[PackedScene] = [] ## the levels in order. Start plays the first one.
 
+const PICKED_COLOR := Color(0, 0, 0.502) ## the chosen song's name.
+const UNPICKED_COLOR := Color(0.35, 0.35, 0.35)
+
 @onready var window: Win98Window = %Window
 @onready var levels_window: Win98Window = %LevelsWindow
 @onready var task_button: Button = %TaskButton
@@ -27,6 +30,13 @@ func _ready() -> void:
 	%SeedEdit.text_changed.connect(_on_seed_typed)
 	%RandomizeButton.pressed.connect(_on_randomize_pressed)
 	_show_seed()
+	%SongALabel.text = GameState.song_title(0)
+	%SongBLabel.text = GameState.song_title(1)
+	%SongToggle.button_pressed = GameState.song == 1
+	%SongToggle.toggled.connect(_on_song_toggled)
+	%SongALabel.gui_input.connect(_on_song_label_input.bind(false))
+	%SongBLabel.gui_input.connect(_on_song_label_input.bind(true))
+	_show_song()
 	window.set_maximized.call_deferred(true) # the menu window fills the game window
 	%StartButton.grab_focus.call_deferred()
 
@@ -49,6 +59,7 @@ func _set_up_level_buttons() -> void:
 	var buttons := %LevelList.get_children()
 	for i in buttons.size():
 		var button: Button = buttons[i]
+		button.set_meta("name", button.text)
 		if i < levels.size() and levels[i]:
 			button.pressed.connect(_play.bind(levels[i]))
 		else:
@@ -57,6 +68,13 @@ func _set_up_level_buttons() -> void:
 
 func _open_levels() -> void:
 	_show_seed()
+	# each level's best score for the chosen song and speed
+	%Prompt.text = "Choose a level (%s, %s):" % [GameState.song_title(), "Fast" if GameState.fast_mode else "Slow"]
+	var buttons := %LevelList.get_children()
+	for i in buttons.size():
+		var button: Button = buttons[i]
+		var best := GameState.high_score(i + 1)
+		button.text = button.get_meta("name") + ("   Best: %d" % best if best > 0 else "")
 	levels_window.show()
 	levels_window.center()
 	levels_window.move_to_front()
@@ -66,6 +84,21 @@ func _open_levels() -> void:
 			first_open = button
 			break
 	first_open.grab_focus()
+
+# --- song ---
+
+func _on_song_toggled(second: bool) -> void:
+	GameState.song = 1 if second else 0
+	GameState.save_song()
+	_show_song()
+
+func _on_song_label_input(event: InputEvent, second: bool) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		%SongToggle.button_pressed = second
+
+func _show_song() -> void:
+	%SongALabel.add_theme_color_override("font_color", UNPICKED_COLOR if GameState.song == 1 else PICKED_COLOR)
+	%SongBLabel.add_theme_color_override("font_color", PICKED_COLOR if GameState.song == 1 else UNPICKED_COLOR)
 
 # --- seed ---
 

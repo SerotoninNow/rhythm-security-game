@@ -7,6 +7,10 @@
 [ext_resource type="PackedScene" path="res://levels/phishing/level_2.tscn" id="level_2"]
 [ext_resource type="PackedScene" path="res://levels/phishing/level_3.tscn" id="level_3"]
 [ext_resource type="PackedScene" path="res://levels/phishing/level_4.tscn" id="level_4"]
+[ext_resource type="Texture2D" path="res://ui/textures/toggle_off.png" id="toggle_off"]
+[ext_resource type="Texture2D" path="res://ui/textures/toggle_on.png" id="toggle_on"]
+
+[sub_resource type="StyleBoxEmpty" id="toggle_empty"]
 
 [node name="HomeScreen" type="Control"]
 layout_mode = 3
@@ -80,6 +84,54 @@ text = "SECURITY"
 
 [node name="Spacer" type="Control" parent="Desktop/Window/Layout/Content/Menu"]
 custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SongRow" type="HBoxContainer" parent="Desktop/Window/Layout/Content/Menu"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 8
+
+[node name="SongTitle" type="Label" parent="Desktop/Window/Layout/Content/Menu/SongRow"]
+layout_mode = 2
+text = "Song:"
+vertical_alignment = 1
+
+[node name="SongALabel" type="Label" parent="Desktop/Window/Layout/Content/Menu/SongRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 2
+text = "Song 1"
+vertical_alignment = 1
+
+[node name="SongToggle" type="CheckButton" parent="Desktop/Window/Layout/Content/Menu/SongRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_icons/checked = ExtResource("toggle_on")
+theme_override_icons/unchecked = ExtResource("toggle_off")
+theme_override_icons/checked_disabled = ExtResource("toggle_on")
+theme_override_icons/unchecked_disabled = ExtResource("toggle_off")
+theme_override_icons/checked_mirrored = ExtResource("toggle_on")
+theme_override_icons/unchecked_mirrored = ExtResource("toggle_off")
+theme_override_styles/normal = SubResource("toggle_empty")
+theme_override_styles/hover = SubResource("toggle_empty")
+theme_override_styles/pressed = SubResource("toggle_empty")
+theme_override_styles/hover_pressed = SubResource("toggle_empty")
+theme_override_styles/focus = SubResource("toggle_empty")
+
+[node name="SongBLabel" type="Label" parent="Desktop/Window/Layout/Content/Menu/SongRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 2
+text = "Song 2"
+vertical_alignment = 1
+
+[node name="SongGap" type="Control" parent="Desktop/Window/Layout/Content/Menu"]
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 mouse_filter = 2
 
@@ -158,6 +210,7 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Prompt" type="Label" parent="Desktop/LevelsWindow/Layout/Content/LevelsMenu"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "Choose a level:"
 

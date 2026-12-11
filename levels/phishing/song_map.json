@@ -1,5 +1,7 @@
 {
 	"_help": "The level's timeline, matched to the song's sections. Bars count from 1 (one bar = 4 beats). Each section runs until the next one starts. beats_per_email: 4 = one email every bar, 8 = every 2 bars, 0 = no new email (a breather). status is shown in the mail window's status bar when the section starts (leave it out for none). activity: \"email\" (mail arrives), \"popup\" (pop-up ads, see levels/popups/popups.json) or \"download\" (download pages, see levels/downloads/downloads.json); beats_per_email sets how often either lands.",
+	"title": "F*ck My Computer",
+	"music": "res://audio/music/ninajirachi_f_my_computer.ogg",
 	"bpm": 136.0,
 	"first_beat_offset": 0.395,
 	"length_bars": 108,
