@@ -121,7 +121,6 @@ size_flags_horizontal = 0
 [node name="SeedPanel" type="PanelContainer" parent="Desktop/Window/Layout/Content/Corner"]
 layout_mode = 2
 size_flags_horizontal = 0
-tooltip_text = "The seed decides every level's emails, pop-ups and downloads. Same seed, same levels."
 
 [node name="Row" type="HBoxContainer" parent="Desktop/Window/Layout/Content/Corner/SeedPanel"]
 layout_mode = 2
@@ -136,7 +135,6 @@ vertical_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
-tooltip_text = "Enter a seed, then press Enter"
 placeholder_text = "Enter seed"
 max_length = 10
 select_all_on_focus = true
@@ -144,7 +142,6 @@ select_all_on_focus = true
 [node name="RandomizeButton" type="Button" parent="Desktop/Window/Layout/Content/Corner/SeedPanel/Row"]
 unique_name_in_owner = true
 layout_mode = 2
-tooltip_text = "Pick a new random seed"
 focus_mode = 0
 text = "Randomize"
 

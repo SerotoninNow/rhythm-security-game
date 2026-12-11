@@ -5,6 +5,8 @@ extends Control
 ## the picture, its button (even one that says "Close"), and the fake X sometimes drawn on the picture.
 ## a pop-up left open past its click beat stays open (missed); the level decides what too many open costs.
 
+@export_range(0.1, 1.0) var spawn_area := 1.0 / 3.0 ## pop-ups land with their middle in this middle share of the screen (1/3 = the middle third).
+
 signal closed_safely(click_beat: int, at: Vector2) ## the player used the real X. at: the pop-up's middle.
 signal ad_clicked(what: String) ## "picture", "button" or "fake_x".
 signal missed ## a pop-up's time ran out and it's still open.
@@ -12,7 +14,9 @@ signal missed ## a pop-up's time ran out and it's still open.
 const WINDOW := preload("res://ui/components/win98_window.tscn")
 const GLYPH_CLOSE := preload("res://ui/textures/glyph_close.png")
 const ADS_DIR := "res://levels/popups/ads/"
-const AD_SCALE := 2 ## the 62x62 pictures are shown twice as big.
+const AD_SCALE := 1.5 ## the 62x62 pictures are shown 1.5x as big (crisp, since the game draws at 2x).
+const CLOSE_SIZE := Vector2(22, 18) ## the X buttons (real and fake) are a bit bigger than a normal window's, to be easier to hit.
+const CLOSE_GLYPH_WIDTH := 12
 const CAPTION_COLOR := Color(0.8, 0, 0)
 
 var _open: Array[Dictionary] = [] ## each: window, meter, click_beat, deadline, late
@@ -39,6 +43,13 @@ static func generate(data: Dictionary, count: int, rng: RandomNumberGenerator, f
 		out.append(ad)
 	return out
 
+## a bigger X, the same for the real close button and the fake one, so neither gives the other away.
+func _style_close(button: Button) -> void:
+	button.custom_minimum_size = CLOSE_SIZE
+	button.expand_icon = true
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.add_theme_constant_override("icon_max_width", CLOSE_GLYPH_WIDTH)
+
 func open_count() -> int:
 	return _open.size()
 
@@ -49,6 +60,8 @@ func spawn(ad: Dictionary, arrive: int, deadline: int) -> void:
 	win.title = ad.title
 	win.content_margin = 4
 	add_child(win)
+	_style_close(win.get_node("%CloseButton"))
+	win.get_node("%TitleLabel").add_theme_font_size_override("font_size", 13) # fits more of the title in the narrower window
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	win.get_node("%Content").add_child(box)
@@ -70,12 +83,13 @@ func spawn(ad: Dictionary, arrive: int, deadline: int) -> void:
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	caption.custom_minimum_size.x = picture.custom_minimum_size.x
 	caption.add_theme_color_override("font_color", CAPTION_COLOR)
+	caption.add_theme_font_size_override("font_size", 14)
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	area.add_child(caption)
 	var button := Button.new()
 	button.text = ad.button
 	button.focus_mode = Control.FOCUS_NONE
-	button.custom_minimum_size = Vector2(90, 24)
+	button.custom_minimum_size = Vector2(80, 22)
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	area.add_child(button)
 	var entry := {"window": win, "click_beat": deadline - 1, "deadline": deadline, "late": false}
@@ -88,15 +102,15 @@ func spawn(ad: Dictionary, arrive: int, deadline: int) -> void:
 		fake.theme_type_variation = &"CaptionButton"
 		fake.icon = GLYPH_CLOSE
 		fake.focus_mode = Control.FOCUS_NONE
-		fake.tooltip_text = "Close"
-		fake.size = Vector2(16, 14)
-		fake.position = Vector2(picture.custom_minimum_size.x - 18, 2)
+		_style_close(fake)
+		fake.size = CLOSE_SIZE
+		fake.position = Vector2(picture.custom_minimum_size.x - CLOSE_SIZE.x - 2, 2)
 		picture.add_child(fake)
 		fake.pressed.connect(_resolve.bind(entry, "fake_x"))
 
 	var meter := BeatMeter.new()
 	meter.custom_minimum_size = Vector2(picture.custom_minimum_size.x, 16)
-	meter.click_box_width = 52
+	meter.click_box_width = 40
 	meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(meter)
 	meter.set_window(arrive, deadline - 1, deadline)
@@ -106,7 +120,9 @@ func spawn(ad: Dictionary, arrive: int, deadline: int) -> void:
 
 	# its own spot, then a quick pop
 	win.reset_size()
-	win.position = ((size - win.size).max(Vector2.ZERO) * (ad.spot as Vector2)).floor()
+	# its middle lands somewhere in the middle spawn_area of the screen, kept fully on screen
+	var middle := size * (0.5 - spawn_area / 2.0) + size * spawn_area * (ad.spot as Vector2)
+	win.position = (middle - win.size / 2.0).clamp(Vector2.ZERO, (size - win.size).max(Vector2.ZERO)).floor()
 	win.pivot_offset = win.size / 2.0
 	win.scale = Vector2.ONE * 0.6
 	win.create_tween().tween_property(win, "scale", Vector2.ONE, 0.08).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -130,6 +146,11 @@ func on_beat(number: int) -> bool:
 			cue = true
 	return cue
 
+## closes every open pop-up without scoring it (the level is over).
+func clear_all() -> void:
+	for entry in _open.duplicate():
+		_resolve(entry, "cleared")
+
 func _resolve(entry: Dictionary, how: String) -> void:
 	if not _open.has(entry):
 		return
@@ -140,5 +161,5 @@ func _resolve(entry: Dictionary, how: String) -> void:
 	tween.tween_callback(win.queue_free)
 	if how == "closed":
 		closed_safely.emit(entry.click_beat, win.get_global_rect().get_center())
-	else:
+	elif how != "cleared":
 		ad_clicked.emit(how)

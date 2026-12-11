@@ -86,7 +86,6 @@ mouse_filter = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(84, 22)
 layout_mode = 2
-tooltip_text = "Back to Inbox"
 focus_mode = 0
 text = "< Inbox"
 
@@ -195,7 +194,6 @@ vertical_alignment = 1
 [node name="SpeedToggle" type="CheckButton" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/SpeedBox/SpeedRow"]
 unique_name_in_owner = true
 layout_mode = 2
-tooltip_text = "Slow or Fast"
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_icons/checked = ExtResource("toggle_on")
@@ -239,7 +237,6 @@ vertical_alignment = 1
 [node name="ImmortalToggle" type="CheckButton" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/EmailClip/EmailView/BodyPanel/BodyMargin/BodyBox/SpeedBox/SpeedRow"]
 unique_name_in_owner = true
 layout_mode = 2
-tooltip_text = "Immortality: no health bar, no game over"
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_icons/checked = ExtResource("toggle_on")
@@ -325,7 +322,6 @@ theme_override_constants/separation = 8
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 48)
 layout_mode = 2
-tooltip_text = "Delete this email (Delete key)"
 focus_mode = 0
 theme_override_constants/icon_max_width = 32
 theme_override_font_sizes/font_size = 24
@@ -359,7 +355,6 @@ text_overrun_behavior = 3
 
 [node name="BeatCell" type="PanelContainer" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/StatusBar"]
 layout_mode = 2
-tooltip_text = "Beat"
 theme_type_variation = &"StatusPanel"
 
 [node name="BeatLight" type="ColorRect" parent="Stage/Desktop/MailWindow/Layout/Content/Mail/StatusBar/BeatCell"]

@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## a safe link is the template's real domain with https://.
 ## a dangerous link changes that domain in one way a phisher would: http:// instead of https://,
-## a number for a letter (megab4nk), a misspelling, the real name followed by someone else's domain,
+## a number for a letter (megab4nk), the real name followed by someone else's domain,
 ## or the wrong ending (.co instead of .com).
 
 enum LinkKind { NONE, SAFE, DANGEROUS }
@@ -53,7 +53,7 @@ static func make_dangerous(domain: String, path: String, rng: RandomNumberGenera
 	var dot := domain.find(".")
 	var name := domain.substr(0, dot)
 	var ending := domain.substr(dot) # ".com"
-	match rng.randi_range(0, 4):
+	match rng.randi_range(0, 3):
 		0: # not secure
 			return "http://" + domain + path
 		1: # a number in place of a letter
@@ -65,30 +65,12 @@ static func make_dangerous(domain: String, path: String, rng: RandomNumberGenera
 				var i := spots[rng.randi_range(0, spots.size() - 1)]
 				name = name.substr(0, i) + NUMBERS_FOR_LETTERS[name[i]] + name.substr(i + 1)
 				return "https://" + name + ending + path
-		2: # misspelled
-			return "https://" + _misspell(name, rng) + ending + path
-		3: # the real name inside someone else's domain
+		2: # the real name inside someone else's domain
 			return "https://" + domain + "." + FAKE_HOSTS[rng.randi_range(0, FAKE_HOSTS.size() - 1)] + path
-		4: # the wrong ending
+		3: # the wrong ending
 			var endings := FAKE_ENDINGS.filter(func(e): return e != ending)
 			return "https://" + name + endings[rng.randi_range(0, endings.size() - 1)] + path
 	return "http://" + domain + path
-
-## swaps two letters, doubles one, or drops one. never returns the name unchanged.
-static func _misspell(name: String, rng: RandomNumberGenerator) -> String:
-	for attempt in 10:
-		var i := rng.randi_range(1, name.length() - 2)
-		var result := name
-		match rng.randi_range(0, 2):
-			0:
-				result = name.substr(0, i) + name[i + 1] + name[i] + name.substr(i + 2)
-			1:
-				result = name.substr(0, i) + name[i] + name.substr(i)
-			2:
-				result = name.substr(0, i) + name.substr(i + 1)
-		if result != name:
-			return result
-	return name + name[-1]
 
 ## Array.shuffle() uses the global random numbers, so shuffle with the seeded ones instead.
 static func _shuffle(array: Array, rng: RandomNumberGenerator) -> void:

@@ -36,8 +36,10 @@ const LEVEL_PATH := "res://levels/phishing/level_%d.tscn" ## levels 1-3 are part
 @export var perfect_points := 100 ## clicked in the first 3/4 of the CLICK! beat.
 @export var early_points := 50 ## clicked while the READ bar was still filling.
 @export var slow_points := 50 ## clicked in the last 1/4 of the CLICK! beat (or later, for a pop-up).
-@export var multiplier_step := 0.2 ## each Perfect in a row adds this to the multiplier (Early or Slow resets it)...
+@export var multiplier_step := 0.2 ## Fast: each Perfect in a row adds this to the multiplier (Early or Slow resets it)...
 @export var max_multiplier := 2.0 ## ...up to this.
+@export var slow_multiplier_step := 0.1 ## the same in Slow mode...
+@export var slow_max_multiplier := 1.5 ## ...up to this.
 @export_group("Effects")
 @export var shake_on_hurt := true
 @export var shake_strength := 6.0
@@ -50,7 +52,6 @@ Safe link? Click it. Phishing? Delete it. Wrong costs health; 2 right in a row h
 A link is phishing if it has any of these:
 -  http:// instead of https://   (http://megabank.com)
 -  a number in place of a letter: 0 1 3 4 5 8 for o l/i e a s b   (megab4nk.com)
--  a misspelled name: letters swapped, doubled or missing   (megbank.com)
 -  the real name, then someone else's address   (megabank.com.account-verify.com)
 -  the wrong ending   (megabank.co instead of megabank.com)"""
 
@@ -112,6 +113,8 @@ var _popups_shown := 0
 var _download_list: Array[int] = [] ## the beats download pages load on.
 var _download_options: Array[int] = [] ## how many choices each page has.
 var _downloads_shown := 0
+var _page_deadline := 0 ## the beat the open download page runs out.
+var _cleared := false ## everything has run out before the level ends: the screen is left empty.
 var _streak := 0 ## correct choices in a row, for healing. a mistake or a miss starts it over.
 var score := 0
 var _combo := 0 ## Perfects counted toward the multiplier. Early or Slow resets it anywhere; a mistake or a miss
@@ -351,6 +354,8 @@ func _on_beat(number: int) -> void:
 		return
 	if _section_starts.has(number) and _section_starts[number].has("status"):
 		_set_status(_section_starts[number].status)
+	if not _cleared and _all_delivered() and number >= _last_deadline():
+		_clear_screen()
 	var popup_cue := popup_layer.on_beat(number)
 	var page_cue := download_view.visible and not download_view.decided and number == download_view.click_beat
 	if _downloads_shown < downloads.size() and _download_list[_downloads_shown] == number:
@@ -391,13 +396,49 @@ func _deliver_next_email() -> void:
 	download_view.hide()
 	%EmailClip.show()
 	# the new email replaces whatever is open, on the beat
-	if current >= 0 and current < i and not emails[current].decided:
+	if current < i:
+		_miss_open_email()
+	_slide_to(i)
+	_update_buttons()
+
+## the open email (if any) ran out without a choice: it counts as missed.
+func _miss_open_email() -> void:
+	if current >= 0 and current < arrived and not emails[current].decided:
+		emails[current].decided = true
 		stats.missed += 1
 		_streak = 0
 		_combo = 0
 		_set_status("Too slow! That one got away.")
-	_slide_to(i)
-	_update_buttons()
+
+func _all_delivered() -> bool:
+	return arrived >= emails.size() and _popups_shown >= popups.size() and _downloads_shown >= downloads.size()
+
+## the beat the last thing given to the player runs out.
+func _last_deadline() -> int:
+	var last := 0
+	if not downloads.is_empty():
+		last = maxi(last, _page_deadline)
+	if not popups.is_empty():
+		last = maxi(last, mini(_popup_list.back() + 4, level_beats))
+	if not emails.is_empty():
+		last = maxi(last, beat_meter.end_beat)
+	return last
+
+## nothing left to do before the level ends: empty the screen (an unchosen page or email counts as missed).
+func _clear_screen() -> void:
+	_cleared = true
+	popup_layer.clear_all()
+	if download_view.visible:
+		if not download_view.decided:
+			stats.downloads_missed += 1
+			_streak = 0
+			_combo = 0
+			_set_status("Too slow! That page got away.")
+		download_view.hide()
+	else:
+		_miss_open_email()
+	%EmailClip.show()
+	open_email(arrived)
 
 # --- downloads ---
 
@@ -412,9 +453,11 @@ func _show_next_download() -> void:
 		_set_status("Too slow! That page got away.")
 	var arrive := _download_list[i]
 	var deadline := _download_list[i + 1] if i + 1 < _download_list.size() else mini(arrive + 4, level_beats)
+	popup_layer.clear_all() # pop-ups left over from before don't follow you onto the download pages
 	%EmailClip.hide()
 	download_view.show()
-	download_view.show_page(downloads[i], arrive, mini(deadline, arrive + 16))
+	_page_deadline = mini(deadline, arrive + 16)
+	download_view.show_page(downloads[i], arrive, _page_deadline)
 	%NewMailSound.play()
 
 func _on_download_chosen(real: bool, trick: String) -> void:
@@ -441,6 +484,9 @@ func _show_next_popup() -> void:
 	var arrive := _popup_list[i]
 	var deadline := _popup_list[i + 1] if i + 1 < _popup_list.size() else mini(arrive + 4, level_beats)
 	popup_layer.spawn(popups[i], arrive, deadline)
+	if %EmailClip.visible and current < arrived: # the pop-ups take over from the inbox (Finale)
+		_miss_open_email()
+		open_email(arrived)
 	_update_buttons()
 	%PopupSound.play()
 	if popup_limit > 0 and popup_layer.open_count() > popup_limit:
@@ -500,7 +546,10 @@ func open_email(i: int) -> void:
 		if arrived == 0 and not _started:
 			%Subject.text = "How to play"
 			%Body.text = _instructions()
-		elif emails.is_empty() and not popups.is_empty():
+		elif _cleared:
+			%Subject.text = ""
+			%Body.text = ""
+		elif not popups.is_empty() and arrived >= emails.size() and (emails.is_empty() or _popups_shown > 0):
 			%Subject.text = "Pop-ups incoming!"
 			%Body.text = "Close each pop-up with the X in its title bar.\nAnything inside a pop-up is part of the ad."
 		elif arrived < emails.size():
@@ -592,7 +641,6 @@ func _after_choice() -> void:
 func _update_back_button() -> void:
 	%BackButton.visible = not _started
 	%BackButton.text = "< Menu"
-	%BackButton.tooltip_text = "Back to the main menu"
 
 func _on_back_pressed() -> void:
 	if not _started:
@@ -652,7 +700,9 @@ func _delete_current() -> void:
 # --- score ---
 
 func multiplier() -> float:
-	return minf(1.0 + multiplier_step * _combo, max_multiplier)
+	if GameState.fast_mode:
+		return minf(1.0 + multiplier_step * _combo, max_multiplier)
+	return minf(1.0 + slow_multiplier_step * _combo, slow_max_multiplier)
 
 ## scores a correct answer by when it came, relative to its CLICK! beat:
 ## Early before it, Perfect in its first 3/4, Slow after that.
