@@ -475,3 +475,6 @@ volume_db = -14.0
 [node name="FeedbackOverlay" parent="." instance=ExtResource("feedback")]
 unique_name_in_owner = true
 layout_mode = 1
+
+[editable path="Stage/Desktop/MailWindow"]
+[editable path="Stage/Desktop/ResultWindow"]

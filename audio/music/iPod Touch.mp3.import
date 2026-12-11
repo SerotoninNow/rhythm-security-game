@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cupqy0ghvcxhn"
+path="res://.godot/imported/iPod Touch.mp3-ed91feee4c43fd0497f194859763dd19.mp3str"
+
+[deps]
+
+source_file="res://audio/music/iPod Touch.mp3"
+dest_files=["res://.godot/imported/iPod Touch.mp3-ed91feee4c43fd0497f194859763dd19.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
